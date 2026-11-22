@@ -83,6 +83,46 @@ export function artistKey(name) {
     return `ar:${norm(name)}`;
 }
 
+/** Provenance id for an album/release: which copy, on which instance, this snapshot came from. */
+export function albumCanonicalId(album) {
+    if (!album) return null;
+    const id = album.id != null ? album.id : album.sourceId;
+    return `tc:v1:al:${hostOf(album.siteUrl)}/${id == null ? '' : id}`;
+}
+
+/** Identity id for an album: normalized title + artist, independent of instance. */
+export function albumKey(album) {
+    if (!album) return null;
+    if (album.key) return album.key;
+    const title = album.title || album.releaseTitle;
+    const artist = album.artistName || album.artist;
+    if (isMeaningful(title) && isMeaningful(artist)) {
+        return `al:${norm(title)}::${norm(artist)}`;
+    }
+    return albumCanonicalId(album);
+}
+
+/** The stored form of an album: renderable and playable even if the instance is offline. */
+export function albumSnapshot(album) {
+    if (!album) return null;
+    const tracks = Array.isArray(album.tracks)
+        ? album.tracks.map(snapshot).filter(Boolean)
+        : [];
+    return {
+        key: albumKey(album),
+        canonical: albumCanonicalId(album),
+        title: album.title || album.releaseTitle || 'Untitled Album',
+        artistName: album.artistName || album.artist || 'Unknown Artist',
+        coverUrl: album.coverUrl || '',
+        year: album.year || null,
+        type: album.type || 'album',
+        slug: album.slug || '',
+        siteUrl: album.siteUrl || '',
+        sourceId: album.id != null ? album.id : (album.sourceId != null ? album.sourceId : null),
+        tracks
+    };
+}
+
 /** The stored form of a track: renderable and playable with no network catalog. */
 export function snapshot(track) {
     if (!track) return null;
@@ -141,6 +181,7 @@ function emptyState() {
     return {
         v: SCHEMA_VERSION,
         favorites: {},
+        albums: {},
         artists: {},
         playlists: {},
         recents: [],
@@ -154,6 +195,7 @@ function migrate(raw) {
     return {
         v: SCHEMA_VERSION,
         favorites: raw.favorites && typeof raw.favorites === 'object' ? raw.favorites : fresh.favorites,
+        albums: raw.albums && typeof raw.albums === 'object' ? raw.albums : fresh.albums,
         artists: raw.artists && typeof raw.artists === 'object' ? raw.artists : fresh.artists,
         playlists: raw.playlists && typeof raw.playlists === 'object' ? raw.playlists : fresh.playlists,
         recents: Array.isArray(raw.recents) ? raw.recents : fresh.recents,
@@ -201,7 +243,7 @@ function alive(record) {
 function prune() {
     const cutoff = Date.now() - TOMBSTONE_TTL_MS;
     let changed = false;
-    for (const bucket of [state.favorites, state.artists, state.playlists]) {
+    for (const bucket of [state.favorites, state.albums, state.artists, state.playlists]) {
         for (const id of Object.keys(bucket)) {
             const rec = bucket[id];
             if (rec && rec.deletedAt && rec.deletedAt < cutoff) {
@@ -225,9 +267,11 @@ export function isFavorite(track) {
  * first run added, which is what toggling would do. Returns true when it
  * actually added something.
  */
-export function addFavorite(track) {
+export function addFavorite(track, opts) {
     const key = trackKey(track);
-    if (!key || alive(state.favorites[key])) return false;
+    if (!key) return false;
+    const existing = state.favorites[key];
+    if (alive(existing) || (opts && opts.respectTombstone && existing && existing.deletedAt)) return false;
     state.favorites[key] = Object.assign(snapshot(track), { addedAt: Date.now() });
     persist();
     return true;
@@ -255,6 +299,78 @@ export function countFavorites() {
     return listFavorites().length;
 }
 
+/* --------------------------------------------------------------------- albums */
+
+export function isAlbumFavorite(album) {
+    return alive(state.albums[albumKey(album)]);
+}
+
+/**
+ * Idempotent add for favourite albums. Enriches an existing snapshot if the
+ * new copy carries tracks or metadata the saved one lacked, and respects
+ * tombstones during automatic background syncs.
+ */
+export function addAlbum(album, opts) {
+    const key = albumKey(album);
+    if (!key) return false;
+    const existing = state.albums[key];
+    if (opts && opts.respectTombstone && existing && existing.deletedAt) return false;
+    const snap = albumSnapshot(album);
+    if (!snap) return false;
+    if (alive(existing)) {
+        let enriched = false;
+        if ((!existing.tracks || !existing.tracks.length) && snap.tracks.length) {
+            existing.tracks = snap.tracks;
+            enriched = true;
+        }
+        if (!isMeaningful(existing.artistName) && isMeaningful(snap.artistName)) {
+            existing.artistName = snap.artistName;
+            enriched = true;
+        }
+        if (!existing.coverUrl && snap.coverUrl) {
+            existing.coverUrl = snap.coverUrl;
+            enriched = true;
+        }
+        if (!existing.slug && snap.slug) {
+            existing.slug = snap.slug;
+            enriched = true;
+        }
+        if (!existing.year && snap.year) {
+            existing.year = snap.year;
+            enriched = true;
+        }
+        if (enriched) {
+            existing.updatedAt = Date.now();
+            persist();
+        }
+        return false;
+    }
+    state.albums[key] = Object.assign(snap, { addedAt: Date.now() });
+    persist();
+    return true;
+}
+
+export function toggleAlbum(album) {
+    const key = albumKey(album);
+    if (!key) return false;
+    if (alive(state.albums[key])) {
+        state.albums[key] = { key, deletedAt: Date.now() };
+        persist();
+        return false;
+    }
+    return addAlbum(album);
+}
+
+export function listAlbums() {
+    return Object.values(state.albums)
+        .filter(alive)
+        .sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
+}
+
+export function countAlbums() {
+    return listAlbums().length;
+}
+
 /* -------------------------------------------------------------------- artists */
 
 export function isArtistFollowed(name) {
@@ -262,10 +378,11 @@ export function isArtistFollowed(name) {
 }
 
 /** Idempotent counterpart of toggleArtist, for the same reason. */
-export function addArtist(name) {
+export function addArtist(name, opts) {
     if (!isMeaningful(name)) return false;
     const key = artistKey(name);
-    if (alive(state.artists[key])) return false;
+    const existing = state.artists[key];
+    if (alive(existing) || (opts && opts.respectTombstone && existing && existing.deletedAt)) return false;
     state.artists[key] = { key, name: String(name), addedAt: Date.now() };
     persist();
     return true;
@@ -446,6 +563,50 @@ export function buildLiveIndex(tracks) {
     return index;
 }
 
+export function buildLiveAlbumIndex(albums) {
+    const index = new Map();
+    (albums || []).forEach((a) => {
+        const key = albumKey(a);
+        if (!key) return;
+        const prev = index.get(key);
+        const hasTracks = Array.isArray(a.tracks) && a.tracks.length > 0;
+        if (!prev || (!prev.tracks?.length && hasTracks)) {
+            index.set(key, a);
+        }
+    });
+    return index;
+}
+
+export function hydrateAlbum(record, liveAlbumIndex, liveTrackIndex, allTracks) {
+    if (!record) return null;
+    const live = liveAlbumIndex && liveAlbumIndex.get(record.key);
+    if (live && Array.isArray(live.tracks) && live.tracks.length) {
+        return {
+            ...record,
+            ...live,
+            key: record.key,
+            tracks: live.tracks.map((t) => hydrate(t, liveTrackIndex))
+        };
+    }
+    if (Array.isArray(record.tracks) && record.tracks.length) {
+        return {
+            ...record,
+            tracks: record.tracks.map((t) => hydrate(t, liveTrackIndex))
+        };
+    }
+    if (Array.isArray(allTracks) && allTracks.length && isMeaningful(record.title) && isMeaningful(record.artistName)) {
+        const wantTitle = norm(record.title);
+        const wantArtist = norm(record.artistName);
+        const matched = allTracks.filter((t) =>
+            norm(t.releaseTitle) === wantTitle && norm(t.artistName) === wantArtist
+        );
+        if (matched.length) {
+            return { ...record, tracks: matched.map((t) => hydrate(t, liveTrackIndex)) };
+        }
+    }
+    return { ...record, tracks: [] };
+}
+
 /* --------------------------------------------------------------- import/export */
 
 /* ----------------------------------------------------------------- merging */
@@ -484,6 +645,7 @@ export function mergeRemote(partial) {
     if (!partial || typeof partial !== 'object') return [];
     const applied = [];
     mergeBucket(state.favorites, partial.favorites, applied, 'favorites');
+    mergeBucket(state.albums, partial.albums, applied, 'albums');
     mergeBucket(state.artists, partial.artists, applied, 'artists');
     mergeBucket(state.playlists, partial.playlists, applied, 'playlists');
     if (Array.isArray(partial.recents) && partial.recents.length) {
@@ -522,6 +684,7 @@ export function importJson(text) {
     const incoming = migrate(parsed && parsed.library ? parsed.library : parsed);
 
     mergeBucket(state.favorites, incoming.favorites);
+    mergeBucket(state.albums, incoming.albums);
     mergeBucket(state.artists, incoming.artists);
     mergeBucket(state.playlists, incoming.playlists);
     state.recents = mergeRecents(state.recents, incoming.recents);
@@ -529,6 +692,7 @@ export function importJson(text) {
     persist();
     return {
         favorites: countFavorites(),
+        albums: countAlbums(),
         playlists: listPlaylists().length,
         artists: listArtists().length
     };

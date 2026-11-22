@@ -13,6 +13,7 @@
  * What crosses the wire, and in what shape:
  *
  *   favorites/<id>  { d: <ciphertext>, at, del }   private, encrypted to the identity
+ *   albums/<id>     { d: <ciphertext>, at, del }   private, encrypted to the identity
  *   artists/<id>    { d: <ciphertext>, at, del }   private, encrypted to the identity
  *   playlists/<id>  { d: <ciphertext>, at, del }   private, encrypted to the identity
  *   shared/<id>     { d: <JSON>, at, del }         PUBLIC and in the clear
@@ -29,7 +30,7 @@
 import * as Library from './library.js';
 import { signData, isValidPair } from '../vendor/identity.js';
 
-const PRIVATE_BUCKETS = ['favorites', 'artists', 'playlists'];
+const PRIVATE_BUCKETS = ['favorites', 'albums', 'artists', 'playlists'];
 const API = '/api/auth/zen/library/';
 /** Coalesces a burst of edits (and swallows the echo of an incoming merge). */
 const PUSH_DEBOUNCE_MS = 400;
@@ -133,23 +134,31 @@ export async function readValidIdentity() {
  * `https://host`, or null when neither is known yet.
  */
 export function readInstance() {
-    try {
-        const list = JSON.parse(localStorage.getItem('tunecamp_linked_instances') || '[]');
-        for (const item of Array.isArray(list) ? list : []) {
-            const raw = String((item && (item.instanceDomain || item.instanceUrl)) || '').trim();
-            if (!raw) continue;
-            const url = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
-            if (url.protocol === 'https:' || url.hostname === 'localhost') return url.origin;
-        }
-    } catch (e) { /* fall through */ }
+    for (const storeKey of ['tunecamp_linked_instances', 'fid_registry']) {
+        try {
+            const list = JSON.parse(localStorage.getItem(storeKey) || '[]');
+            for (const item of Array.isArray(list) ? list : []) {
+                const raw = String((item && (item.instanceDomain || item.instanceUrl)) || '').trim();
+                if (!raw) continue;
+                const url = new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`);
+                if (url.protocol === 'https:' || url.hostname === 'localhost') return url.origin;
+            }
+        } catch (e) { /* fall through */ }
+    }
     try { return localStorage.getItem(DISCOVERED_KEY) || null; } catch (e) { return null; }
 }
 
 /** Where `discoverInstance` last found the identity's account, for devices with no linked passport. */
 const DISCOVERED_KEY = 'tunecamp_sync_instance';
+const DISCOVERED_ACCOUNT_KEY = 'tunecamp_sync_account';
 
-export function rememberInstance(origin) {
-    try { localStorage.setItem(DISCOVERED_KEY, origin); } catch (e) { /* storage unavailable: rediscover next time */ }
+export function rememberInstance(origin, username) {
+    try {
+        localStorage.setItem(DISCOVERED_KEY, origin);
+        if (username) {
+            localStorage.setItem(DISCOVERED_ACCOUNT_KEY, JSON.stringify({ origin, username }));
+        }
+    } catch (e) { /* storage unavailable: rediscover next time */ }
 }
 
 /**
@@ -161,6 +170,8 @@ export async function discoverInstance({ pub, directory, timeout = 6000, fetchIm
     const ask = async (origin) => {
         const res = await (fetchImpl || fetch)(`${origin}${API}${encodeURIComponent(pub)}/account`, { signal: AbortSignal.timeout(timeout) });
         if (!res.ok) throw new Error('no account');
+        const data = await res.json().catch(() => null);
+        if (data && data.username) rememberInstance(origin, data.username);
         return origin;
     };
     try {
@@ -255,6 +266,7 @@ export function createSync({ instance, identity, onStatus, fetchImpl }) {
     };
     let pushing = false;
     let pushQueued = false;
+    let albumsBucketUnsupported = false;
 
     function report() {
         if (onStatus) onStatus(Object.assign({}, status));
@@ -347,6 +359,7 @@ export function createSync({ instance, identity, onStatus, fetchImpl }) {
         const state = Library.readState();
         const changes = [];
         PRIVATE_BUCKETS.forEach((bucket) => {
+            if (bucket === 'albums' && albumsBucketUnsupported) return;
             const items = state[bucket] || {};
             Object.keys(items).forEach((key) => {
                 const record = items[key];
@@ -390,11 +403,15 @@ export function createSync({ instance, identity, onStatus, fetchImpl }) {
             const shared = pendingShared();
             status.pending = changes.length + shared.length;
             report();
-            const batches = [];
-            for (let i = 0; i < changes.length; i += RECORDS_PER_PUT) batches.push(changes.slice(i, i + RECORDS_PER_PUT));
-            for (let i = 0; i < shared.length; i += RECORDS_PER_PUT) batches.push(shared.slice(i, i + RECORDS_PER_PUT));
-            for (const batch of batches) {
-                if (!running) break;
+            const coreChanges = changes.filter((c) => c.bucket !== 'albums');
+            const albumChanges = changes.filter((c) => c.bucket === 'albums');
+            const coreBatches = [];
+            for (let i = 0; i < coreChanges.length; i += RECORDS_PER_PUT) coreBatches.push(coreChanges.slice(i, i + RECORDS_PER_PUT));
+            for (let i = 0; i < shared.length; i += RECORDS_PER_PUT) coreBatches.push(shared.slice(i, i + RECORDS_PER_PUT));
+            const albumBatches = [];
+            for (let i = 0; i < albumChanges.length; i += RECORDS_PER_PUT) albumBatches.push(albumChanges.slice(i, i + RECORDS_PER_PUT));
+
+            const sendBatch = async (batch) => {
                 const records = await Promise.all(batch.map(async (c) => c.marker
                     ? c.record
                     : {
@@ -408,6 +425,24 @@ export function createSync({ instance, identity, onStatus, fetchImpl }) {
                 status.connected = true;
                 status.lastError = null;
                 report();
+            };
+
+            for (const batch of coreBatches) {
+                if (!running) break;
+                await sendBatch(batch);
+            }
+            for (const batch of albumBatches) {
+                if (!running) break;
+                try {
+                    await sendBatch(batch);
+                } catch (e) {
+                    if (/answered 400\b.*Invalid records/i.test(e.message || '')) {
+                        albumsBucketUnsupported = true;
+                        console.warn('[library-sync] instance does not support albums sync bucket yet:', host);
+                        break;
+                    }
+                    throw e;
+                }
             }
         } catch (e) {
             stalled = true;

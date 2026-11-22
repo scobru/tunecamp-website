@@ -67,7 +67,7 @@ HTTP, through the TuneCamp server's `/api/auth/zen/library/<pub>` routes:
 
 | Bucket | Contents | Visibility |
 | --- | --- | --- |
-| `favorites`, `artists`, `playlists` | `{ d: ciphertext, at, del }` | encrypted in the browser (AES-GCM, key derived from the identity key) |
+| `favorites`, `albums`, `artists`, `playlists` | `{ d: ciphertext, at, del }` | encrypted in the browser (AES-GCM, key derived from the identity key) |
 | `shared` | `{ d: { name, items, owner }, at, del }` | public and in the clear |
 
 Requests are signed with the identity key (`X-Fid-Auth: <ts>.<sig>` over the
@@ -103,25 +103,24 @@ Where a track exists both on the origin instance and in the aggregated network
 catalog, the network copy wins: it is the one already known to be reachable, and
 it carries the duration and cover the public payload leaves out.
 
-Two limits come from the instance side:
+Limits and behavior from the instance side:
 
-- the public payload returns the 20 most recent starred items;
+- the public payload returns up to 200 starred items (tracks and albums) and up to 200 followed artists (`publicArtists`);
+- starred albums are imported into the Albums collection with tracklist and metadata from the live network catalog or the origin instance;
+- followed artists are imported into the Artists collection;
 - a public playlist's tracks come from `GET /api/playlists/:id/public`, which
   older instances do not have (`GET /api/playlists/:id` is members-only). On
   those the playlist is reported as found but not readable, rather than being
   skipped in silence.
 
-Album likes are reported and skipped: this is a library of tracks, and exploding
-an album into a dozen separate hearts would misrepresent what was starred.
-
 ### Tests
 
 ```bash
 # units — no dependencies
-node --experimental-default-type=module tests/library.test.js
-node --experimental-default-type=module tests/library-sync.test.js   # sync, crypto, share links, against an in-process instance
-node --experimental-default-type=module tests/instance-import.test.js
-node --experimental-default-type=module tests/url-safety.test.js
+node tests/library.test.js
+node tests/library-sync.test.js   # sync, crypto, share links, against an in-process instance
+node tests/instance-import.test.js
+node tests/url-safety.test.js
 
 # browser test (needs Playwright, and a server for it to drive)
 npx http-server -p 8123 -s .

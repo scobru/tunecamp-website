@@ -55,6 +55,9 @@ function fakeInstance({ accounts }) {
             return json(200, { records });
         }
         for (const r of JSON.parse(body).records) {
+            if (!['favorites', 'albums', 'artists', 'playlists', 'shared'].includes(r.bucket)) {
+                return json(400, { error: 'Invalid records' });
+            }
             const k = `${pub}/${r.bucket}/${r.id}`;
             const old = rows.get(k);
             if (!old || r.at > old.at) rows.set(k, { d: r.del ? '' : r.d, at: r.at, del: r.del });
@@ -112,6 +115,7 @@ ok(Sync.readInstance() === INSTANCE, 'a discovered instance is remembered on thi
 Library._resetForTests();
 Library.addFavorite(track(1));
 Library.addFavorite(track(2));
+Library.addAlbum({ id: 10, title: 'Playground', artistName: 'Nina K', siteUrl: 'https://a.test', tracks: [track(1)] });
 Library.addArtist('Nina K');
 const playlist = Library.createPlaylist('Nightshift');
 Library.addToPlaylist(playlist.id, track(1));
@@ -121,18 +125,19 @@ a.start();
 await wait(100);
 await a.flush();
 ok(a.status().connected && a.status().pending === 0, 'device A is connected with nothing pending');
-ok(a.status().pushed >= 4, 'device A pushed its favorites, artist and playlist: ' + a.status().pushed);
+ok(a.status().pushed >= 5, 'device A pushed its favorites, album, artist and playlist: ' + a.status().pushed);
 const wire = JSON.stringify([...server.rows.values()]);
-ok(!wire.includes('Song 1') && !wire.includes('Nightshift'), 'the instance only ever stores ciphertext for private items');
+ok(!wire.includes('Song 1') && !wire.includes('Nightshift') && !wire.includes('Playground'), 'the instance only ever stores ciphertext for private items');
 a.stop();
 
 Library._resetForTests();
-ok(Library.listFavorites().length === 0, 'device B starts empty');
+ok(Library.listFavorites().length === 0 && Library.listAlbums().length === 0, 'device B starts empty');
 const b = Sync.createSync({ instance: INSTANCE, identity: identityOf(pairA), fetchImpl: server.fetchImpl });
 b.start();
 await wait(100);
 await b.pull();
 ok(Library.listFavorites().length === 2, 'device B receives both favorites');
+ok(Library.listAlbums().length === 1 && Library.listAlbums()[0].title === 'Playground', 'and the saved album');
 ok(Library.listArtists().length === 1 && Library.listPlaylists().length === 1, 'and the artist and the playlist');
 ok(Library.listPlaylists()[0].items.length === 1, 'with the playlist contents intact');
 
@@ -171,6 +176,28 @@ await stranger.flush();
 ok(!stranger.status().connected && /403/.test(stranger.status().lastError || ''), 'a key with no account here is told so: ' + stranger.status().lastError);
 ok(stranger.status().pending > 0, 'its changes stay queued rather than being dropped');
 stranger.stop();
+
+// --- older servers rejecting the albums bucket still sync core buckets -----
+Library._resetForTests();
+Library.addFavorite(track(3));
+Library.addAlbum({ id: 11, title: 'Older Server Album', artistName: 'Nina K', siteUrl: 'https://a.test', tracks: [] });
+const legacyServer = fakeInstance({ accounts: new Map([[pairA.pub, 'alice']]) });
+const legacyFetch = async (url, init = {}) => {
+    if (init.method === 'PUT') {
+        const parsed = JSON.parse(init.body || '{}');
+        if ((parsed.records || []).some((r) => r.bucket === 'albums')) {
+            return { ok: false, status: 400, json: async () => ({ error: 'Invalid records' }) };
+        }
+    }
+    return legacyServer.fetchImpl(url, init);
+};
+const legacy = Sync.createSync({ instance: INSTANCE, identity: identityOf(pairA), fetchImpl: legacyFetch });
+legacy.start();
+await wait(100);
+await legacy.flush();
+ok(legacy.status().connected && legacy.status().pending === 0, 'legacy server stays connected after skipping unsupported albums bucket');
+ok(legacyServer.rows.size === 1, 'core buckets still land on a legacy server');
+legacy.stop();
 
 console.log(`ok — ${passed} assertions passed`);
 process.exit(0);

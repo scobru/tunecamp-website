@@ -215,7 +215,10 @@ function ok(cond, msg) { if (!cond) throw new Error('FAIL: ' + msg); passed++; c
       publicLikes: [
         { type: 'track', id: 77, track_title: 'Starred Elsewhere', track_artist: 'Remote Band', album_cover: '/api/albums/4/cover' },
         { type: 'track', id: 78, track_title: 'Blue Room', track_artist: 'Nina K' },
-        { type: 'album', id: 9, album_title: 'An album' }
+        { type: 'album', id: 9, album_title: 'An album', album_artist: 'Remote Band' }
+      ],
+      publicArtists: [
+        { id: 42, name: 'Remote Band' }
       ],
       publicPlaylists: [{ id: 3, name: 'Their playlist' }]
     }) }));
@@ -245,7 +248,16 @@ function ok(cond, msg) { if (!cond) throw new Error('FAIL: ' + msg); passed++; c
   const fromNetwork = afterImport.find((f) => f.title === 'Blue Room');
   ok(fromNetwork && fromNetwork.audioUrl.includes('alpha.test'),
      'one already on the network is saved as the reachable network copy, not the instance one');
-  ok((await page.textContent('#toast')).includes('album like'), 'the album star is reported as skipped: ' + await page.textContent('#toast'));
+  const toastText = await page.textContent('#toast');
+  ok(toastText.includes('album imported'), 'the album star is imported: ' + toastText);
+  ok(await page.evaluate(async () => {
+    const Library = await import('./components/library.js');
+    return Library.isAlbumFavorite({ title: 'An album', artistName: 'Remote Band' });
+  }), 'the album is saved in the album library');
+  ok(await page.evaluate(async () => {
+    const Library = await import('./components/library.js');
+    return Library.listArtists().includes('Remote Band');
+  }), 'the followed artist is saved in the artists library');
   ok(await page.evaluate(() => document.querySelector('[data-view="favorites"]').classList.contains('tab-active')),
      'the player switches to Favorites so the import is visible');
 
@@ -262,12 +274,14 @@ function ok(cond, msg) { if (!cond) throw new Error('FAIL: ' + msg); passed++; c
   const repeat = await page.evaluate(async () => {
     const Import = await import('./components/instance-import.js');
     const Library = await import('./components/library.js');
-    const before = { favorites: Library.countFavorites(), playlists: Library.listPlaylists().length };
+    const before = { favorites: Library.countFavorites(), albums: Library.countAlbums(), playlists: Library.listPlaylists().length };
     const summary = await Import.importFrom(Import.readLinkedInstances(), { liveIndex: null });
-    return { before, favorites: Library.countFavorites(), playlists: Library.listPlaylists().length, added: summary.added, already: summary.alreadyThere };
+    return { before, favorites: Library.countFavorites(), albums: Library.countAlbums(), playlists: Library.listPlaylists().length, added: summary.added, albumsAdded: summary.albumsAdded, already: summary.alreadyThere, albumsAlready: summary.albumsAlreadyThere };
   });
   ok(repeat.favorites === repeat.before.favorites && repeat.added === 0 && repeat.already === 2,
      'importing again adds no favourites');
+  ok(repeat.albums === repeat.before.albums && repeat.albumsAdded === 0 && repeat.albumsAlready === 1,
+     'importing again adds no duplicate albums');
   ok(repeat.playlists === repeat.before.playlists, 'and does not duplicate the imported playlist');
 
   page.on('dialog', (d) => d.accept());

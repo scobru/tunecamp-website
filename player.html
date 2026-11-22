@@ -61,6 +61,9 @@
         .np-btn.is-fav {
             @apply text-rose-400 border-rose-400/30 bg-rose-400/10;
         }
+        .np-btn.is-album {
+            @apply text-primary border-primary/40 bg-primary/10;
+        }
         .np-btn.is-following {
             @apply text-amber-300 border-amber-300/30 bg-amber-300/10;
         }
@@ -154,6 +157,7 @@
 
                 <div class="mt-6 flex items-center justify-center gap-3">
                     <button id="npFav" class="np-btn" title="Save to favorites" aria-label="Save to favorites" aria-pressed="false" disabled><i class="far fa-heart"></i></button>
+                    <button id="npAlbum" class="np-btn" title="Save album to favorites" aria-label="Save album to favorites" aria-pressed="false" disabled><i class="fas fa-compact-disc"></i></button>
                     <button id="npAdd" class="np-btn" title="Add to playlist" aria-label="Add to playlist" disabled><i class="fas fa-plus"></i></button>
                     <button id="npFollow" class="np-btn" title="Follow artist" aria-label="Follow artist" aria-pressed="false" disabled><i class="far fa-star"></i></button>
                 </div>
@@ -165,6 +169,7 @@
             <div id="viewTabs" role="tablist" aria-label="Library views" class="flex gap-1 px-4 pt-4 overflow-x-auto no-scrollbar bg-black/20">
                 <button class="tab-btn tab-active" role="tab" aria-selected="true" data-view="network"><i class="fas fa-globe"></i> Network</button>
                 <button class="tab-btn" role="tab" aria-selected="false" data-view="favorites"><i class="fas fa-heart"></i> Favorites <span class="tab-count" id="countFavorites">0</span></button>
+                <button class="tab-btn" role="tab" aria-selected="false" data-view="albums"><i class="fas fa-compact-disc"></i> Albums <span class="tab-count" id="countAlbums">0</span></button>
                 <button class="tab-btn" role="tab" aria-selected="false" data-view="playlists"><i class="fas fa-list"></i> Playlists <span class="tab-count" id="countPlaylists">0</span></button>
                 <button class="tab-btn" role="tab" aria-selected="false" data-view="artists"><i class="fas fa-user"></i> Artists <span class="tab-count" id="countArtists">0</span></button>
                 <button class="tab-btn" role="tab" aria-selected="false" data-view="recents"><i class="fas fa-clock-rotate-left"></i> Recent</button>
@@ -267,13 +272,16 @@
         const audio = new Audio();
         const queue = new PlayQueue();
 
-        /** The network catalog, and a key -> live track index over it. */
+        /** The network catalog, and key -> live track/album indexes over it. */
         let allTracks = [];
+        let allAlbums = [];
         let liveIndex = new Map();
-        /** 'network' | 'favorites' | 'playlists' | 'artists' | 'recents', plus the
-         *  drill-in views 'playlist' (one playlist) and 'artist' (one artist). */
+        let liveAlbumIndex = new Map();
+        /** 'network' | 'favorites' | 'albums' | 'playlists' | 'artists' | 'recents', plus the
+         *  drill-in views 'playlist' (one playlist), 'album' (one album), and 'artist' (one artist). */
         let view = 'network';
         let openPlaylistId = null;
+        let openAlbumKey = null;
         let openArtist = null;
         /** What the list currently shows — only feeds the queue when playback starts. */
         let visibleTracks = [];
@@ -283,12 +291,13 @@
         let pickerTrack = null;
         /** The FID sync handle, once an identity has been unlocked. */
         let sync = null;
+        let autoImportedThisSession = false;
         /** A playlist opened from a ?pl= link: read-only, someone else's. */
         let sharedPlaylist = null;
 
         const el = (id) => document.getElementById(id);
         const VIEW_LABELS = {
-            network: 'Network', favorites: 'Favorites', playlists: 'Playlists',
+            network: 'Network', favorites: 'Favorites', albums: 'Albums', playlists: 'Playlists',
             artists: 'Artists', recents: 'Recently played'
         };
 
@@ -370,6 +379,12 @@
 
             el('npFav').addEventListener('click', () => queue.current && toggleFavorite(queue.current));
             el('miniFav').addEventListener('click', () => queue.current && toggleFavorite(queue.current));
+            el('npAlbum').addEventListener('click', () => {
+                const album = albumFromTrack(queue.current);
+                if (!album) return;
+                const saved = Library.toggleAlbum(album);
+                showToast(saved ? `Saved album "${album.title}"` : `Removed album "${album.title}"`);
+            });
             el('npAdd').addEventListener('click', () => queue.current && openPicker(queue.current));
             el('npFollow').addEventListener('click', () => {
                 if (!queue.current) return;
@@ -422,8 +437,21 @@
 
         async function loadTracks() {
             const tracksMap = new Map();
+            const albumsMap = new Map();
             const artistsSet = new Set();
             const processedSites = new Set();
+
+            const resolveRelCover = (r, siteUrl) => {
+                let cover = r && (r.coverImage || r.cover_path || r.coverUrl);
+                if (cover) {
+                    if (cover.startsWith('http') || cover.startsWith('data:') || cover.startsWith('blob:')) return cover;
+                    if (cover.includes('/') && !cover.startsWith('/api/')) {
+                        return `${siteUrl}/api/albums/${r.slug || r.id || r.title}/cover`;
+                    }
+                    return `${siteUrl}${cover.startsWith('/') ? cover : '/' + cover}`;
+                }
+                return r && (r.id || r.slug) ? `${siteUrl}/api/albums/${r.slug || r.id}/cover` : '';
+            };
 
             const processSite = (siteData) => {
                 const siteUrl = siteData.url ? siteData.url.replace(/\/$/, "") : null;
@@ -476,12 +504,33 @@
                             };
                             tracksMap.set(`${siteId}:${td.id}`, td);
                             artistsSet.add(td.artistName);
+                            return td;
+                        }
+                        return null;
+                    };
+                    const collectRelease = (r) => {
+                        if (!r || !Array.isArray(r.tracks)) return;
+                        const releaseTracks = r.tracks.map(t => process(t, r)).filter(Boolean);
+                        if (r.title) {
+                            const albumId = r.id != null ? r.id : (r.slug || r.title);
+                            const albumArtist = r.album_artist || r.albumArtist || r.artistName || r.artist_name || (releaseTracks[0] && releaseTracks[0].artistName) || siteData.title || 'Unknown Artist';
+                            albumsMap.set(`${siteId}:${albumId}`, {
+                                id: r.id != null ? r.id : albumId,
+                                slug: r.slug || '',
+                                title: r.title,
+                                artistName: albumArtist,
+                                year: r.year || null,
+                                type: r.type || 'album',
+                                coverUrl: resolveRelCover(r, siteUrl) || (releaseTracks[0] && releaseTracks[0].coverUrl) || siteData.coverImage || '',
+                                siteUrl,
+                                tracks: releaseTracks
+                            });
                         }
                     };
-                    if (Array.isArray(catalog.releases)) catalog.releases.forEach(r => { if (Array.isArray(r.tracks)) r.tracks.forEach(t => process(t, r)); });
-                    if (Array.isArray(catalog.recentAlbums)) catalog.recentAlbums.forEach(r => { if (Array.isArray(r.tracks)) r.tracks.forEach(t => process(t, r)); });
+                    if (Array.isArray(catalog.releases)) catalog.releases.forEach(collectRelease);
+                    if (Array.isArray(catalog.recentAlbums)) catalog.recentAlbums.forEach(collectRelease);
                     if (Array.isArray(catalog.tracks)) catalog.tracks.forEach(t => process(t, null));
-                    updateTracksList(tracksMap, artistsSet);
+                    updateTracksList(tracksMap, artistsSet, albumsMap);
                 }).catch(()=>{});
             };
 
@@ -508,7 +557,7 @@
             setTimeout(() => { if (allTracks.length === 0) renderView(); }, 5000);
         }
 
-        function updateTracksList(tracksMap, artistsSet) {
+        function updateTracksList(tracksMap, artistsSet, albumsMap) {
             const deduped = new Map();
             Array.from(tracksMap.values()).forEach(track => {
                 const key = `${(track.title || '').toLowerCase()}::${(track.artistName || '').toLowerCase()}`;
@@ -516,6 +565,10 @@
             });
             allTracks = Array.from(deduped.values()).sort((a, b) => (b.addedAt || 0) - (a.addedAt || 0));
             liveIndex = Library.buildLiveIndex(allTracks);
+            if (albumsMap) {
+                allAlbums = Array.from(albumsMap.values());
+                liveAlbumIndex = Library.buildLiveAlbumIndex(allAlbums);
+            }
             el('trackCount').textContent = allTracks.length;
 
             const select = el('artistFilter');
@@ -544,6 +597,7 @@
                 if (!btn) return;
                 view = btn.dataset.view;
                 openPlaylistId = null;
+                openAlbumKey = null;
                 openArtist = null;
                 el('searchInput').value = '';
                 renderView();
@@ -554,7 +608,7 @@
                 // Buttons inside a row fire their own click; only the row itself
                 // needs Enter/Space wired up by hand.
                 if (e.key !== 'Enter' && e.key !== ' ') return;
-                if (!e.target.closest('[data-idx],[data-pl],[data-artist]')) return;
+                if (!e.target.closest('[data-idx],[data-pl],[data-album],[data-artist]')) return;
                 if (e.target.closest('[data-act]')) return;
                 e.preventDefault();
                 activate(e.target);
@@ -566,7 +620,7 @@
         }
 
         function isTrackView() {
-            return ['network', 'favorites', 'recents', 'playlist', 'artist', 'shared'].includes(view);
+            return ['network', 'favorites', 'recents', 'playlist', 'album', 'artist', 'shared'].includes(view);
         }
 
         /** The rows behind the current view, before search and artist filtering. */
@@ -579,6 +633,10 @@
                 case 'playlist': {
                     const pl = Library.getPlaylist(openPlaylistId);
                     return pl ? pl.items.map(r => Library.hydrate(r, liveIndex)) : [];
+                }
+                case 'album': {
+                    const al = Library.listAlbums().find(a => a.key === openAlbumKey);
+                    return al ? Library.hydrateAlbum(al, liveAlbumIndex, liveIndex, allTracks).tracks : [];
                 }
                 case 'artist':
                     return allTracks.filter(t => Library.artistKey(t.artistName) === Library.artistKey(openArtist));
@@ -593,6 +651,10 @@
             if (view === 'playlist') {
                 const pl = Library.getPlaylist(openPlaylistId);
                 return { type: 'playlist', id: openPlaylistId, label: pl ? pl.name : 'Playlist' };
+            }
+            if (view === 'album') {
+                const al = Library.listAlbums().find(a => a.key === openAlbumKey);
+                return { type: 'album', id: openAlbumKey, label: al ? al.title : 'Album' };
             }
             if (view === 'artist') return { type: 'artist', id: openArtist, label: openArtist };
             if (view === 'shared') return { type: 'shared', id: sharedPlaylist && sharedPlaylist.id, label: sharedPlaylist ? sharedPlaylist.name : 'Shared playlist' };
@@ -613,7 +675,8 @@
             renderViewHeader();
             el('artistFilter').classList.toggle('hidden', view !== 'network');
 
-            if (view === 'playlists') renderPlaylists();
+            if (view === 'albums') renderAlbums();
+            else if (view === 'playlists') renderPlaylists();
             else if (view === 'artists') renderArtists();
             else renderTrackList();
 
@@ -623,13 +686,14 @@
 
         function renderTabs() {
             // A shared link is nobody's tab: it leaves the strip with none active.
-            const active = view === 'playlist' ? 'playlists' : (view === 'artist' ? 'artists' : view);
+            const active = view === 'playlist' ? 'playlists' : (view === 'album' ? 'albums' : (view === 'artist' ? 'artists' : view));
             el('viewTabs').querySelectorAll('[data-view]').forEach(btn => {
                 const on = btn.dataset.view === active;
                 btn.classList.toggle('tab-active', on);
                 btn.setAttribute('aria-selected', String(on));
             });
             el('countFavorites').textContent = Library.countFavorites();
+            el('countAlbums').textContent = Library.countAlbums();
             el('countPlaylists').textContent = Library.listPlaylists().length;
             el('countArtists').textContent = Library.listArtists().length;
         }
@@ -649,7 +713,7 @@
 
         function renderViewHeader() {
             const header = el('viewHeader');
-            if (view !== 'playlist' && view !== 'artist' && view !== 'shared') {
+            if (view !== 'playlist' && view !== 'album' && view !== 'artist' && view !== 'shared') {
                 hideViewHeader();
                 return;
             }
@@ -665,6 +729,20 @@
                     </div>
                     <button class="icon-btn" data-act="playall" title="Play all" aria-label="Play all"><i class="fas fa-play"></i></button>
                     <button class="icon-btn" data-act="saveshared" title="Save to my library" aria-label="Save to my library"><i class="fas fa-bookmark"></i></button>
+                `;
+                return;
+            }
+            if (view === 'album') {
+                const al = Library.listAlbums().find(a => a.key === openAlbumKey);
+                showViewHeader();
+                header.innerHTML = `
+                    <button class="icon-btn" data-act="back" aria-label="Back"><i class="fas fa-arrow-left"></i></button>
+                    <div class="min-w-0 flex-1">
+                        <div class="font-bold truncate">${escapeHtml(al ? al.title : 'Album')}</div>
+                        <div class="text-xs text-text-muted truncate">${escapeHtml(al ? al.artistName : 'Album')}</div>
+                    </div>
+                    <button class="icon-btn" data-act="playall" title="Play album" aria-label="Play album"><i class="fas fa-play"></i></button>
+                    <button class="icon-btn text-rose-400" data-act="unfavalbumheader" title="Remove album from favorites" aria-label="Remove album from favorites"><i class="fas fa-heart"></i></button>
                 `;
                 return;
             }
@@ -754,6 +832,8 @@
                     return emptyState('fa-clock-rotate-left', 'Nothing played yet.');
                 case 'playlist':
                     return emptyState('fa-list', 'This playlist is empty. Add tracks with the + button.');
+                case 'album':
+                    return emptyState('fa-compact-disc', 'No tracks cached for this album yet. Connect to the network to load them.');
                 case 'artist':
                     return emptyState('fa-user', 'No tracks from this artist are reachable right now.');
                 case 'shared':
@@ -766,6 +846,39 @@
                         ? emptyState('fa-music', 'No tracks found yet. Join the network!')
                         : emptyState('fa-search', 'No tracks match your search.', 'Clear filters', 'clearfilters');
             }
+        }
+
+        function renderAlbums() {
+            const container = el('tracksContainer');
+            const q = el('searchInput').value.toLowerCase();
+            const albums = Library.listAlbums().filter(al =>
+                !q || (al.title && al.title.toLowerCase().includes(q)) || (al.artistName && al.artistName.toLowerCase().includes(q))
+            );
+            if (albums.length === 0) {
+                container.innerHTML = q
+                    ? emptyState('fa-search', 'No saved albums match your search.', 'Clear filters', 'clearfilters')
+                    : emptyState('fa-compact-disc', 'No favorite albums yet. Save one from the player controls or import stars from your instances.');
+                return;
+            }
+            container.innerHTML = albums.map(al => {
+                const hydrated = Library.hydrateAlbum(al, liveAlbumIndex, liveIndex, allTracks);
+                const trackCount = hydrated && Array.isArray(hydrated.tracks) ? hydrated.tracks.length : 0;
+                const coverUrl = (hydrated && hydrated.coverUrl) || al.coverUrl;
+                const cover = coverUrl
+                    ? `<img src="${escapeHtml(sanitizeUrl(coverUrl, true))}" class="w-full h-full object-cover" loading="lazy" alt="">`
+                    : '<i class="fas fa-compact-disc text-xs"></i>';
+                return `
+                    <div class="track-row group" role="button" tabindex="0" data-album="${escapeHtml(al.key)}" aria-label="Open album ${escapeHtml(al.title)}">
+                        <div class="w-10 h-10 bg-white/10 rounded-lg overflow-hidden flex items-center justify-center text-white/50 relative flex-shrink-0">${cover}</div>
+                        <div class="flex-1 min-w-0">
+                            <div class="text-white font-medium truncate">${escapeHtml(al.title)}</div>
+                            <div class="text-xs text-text-muted truncate">${escapeHtml(al.artistName || 'Unknown Artist')}${trackCount ? ` · ${trackCount} track${trackCount === 1 ? '' : 's'}` : ''}</div>
+                        </div>
+                        <button class="row-btn" data-act="playalbum" data-album="${escapeHtml(al.key)}" aria-label="Play ${escapeHtml(al.title)}" title="Play"><i class="fas fa-play"></i></button>
+                        <button class="row-btn is-fav" data-act="unfavalbum" data-album="${escapeHtml(al.key)}" aria-label="Remove ${escapeHtml(al.title)} from favorite albums" title="Remove from favorite albums"><i class="fas fa-heart"></i></button>
+                    </div>
+                `;
+            }).join('');
         }
 
         function renderPlaylists() {
@@ -825,6 +938,8 @@
             if (trackRow) { playIndex(Number(trackRow.dataset.idx)); return; }
             const plRow = target.closest('[data-pl]');
             if (plRow) { openPlaylist(plRow.dataset.pl); return; }
+            const albumRow = target.closest('[data-album]');
+            if (albumRow) { openAlbum(albumRow.dataset.album); return; }
             const artistRow = target.closest('[data-artist]');
             if (artistRow) openArtistView(artistRow.dataset.artist);
         }
@@ -858,6 +973,29 @@
                     openPlaylist(data.pl);
                     if (visibleTracks.length) playIndex(0);
                     break;
+                case 'playalbum':
+                    openAlbum(data.album);
+                    if (visibleTracks.length) playIndex(0);
+                    break;
+                case 'unfavalbum': {
+                    const al = Library.listAlbums().find(a => a.key === data.album);
+                    if (al) {
+                        Library.toggleAlbum(al);
+                        showToast(`Removed album "${al.title}"`);
+                    }
+                    break;
+                }
+                case 'unfavalbumheader': {
+                    const al = Library.listAlbums().find(a => a.key === openAlbumKey);
+                    if (al) {
+                        Library.toggleAlbum(al);
+                        showToast(`Removed album "${al.title}"`);
+                    }
+                    view = 'albums';
+                    openAlbumKey = null;
+                    renderView();
+                    break;
+                }
                 case 'playall':
                     if (visibleTracks.length) playIndex(0);
                     break;
@@ -896,8 +1034,9 @@
                     openSharedFromUrl();
                     break;
                 case 'back':
-                    view = view === 'playlist' ? 'playlists' : (view === 'shared' ? 'network' : 'artists');
+                    view = view === 'playlist' ? 'playlists' : (view === 'album' ? 'albums' : (view === 'shared' ? 'network' : 'artists'));
                     openPlaylistId = null;
+                    openAlbumKey = null;
                     openArtist = null;
                     renderView();
                     break;
@@ -913,6 +1052,13 @@
         function openPlaylist(id) {
             view = 'playlist';
             openPlaylistId = id;
+            el('searchInput').value = '';
+            renderView();
+        }
+
+        function openAlbum(key) {
+            view = 'album';
+            openAlbumKey = key;
             el('searchInput').value = '';
             renderView();
         }
@@ -1016,16 +1162,43 @@
             updateRowStates();
         }
 
+        function albumFromTrack(track) {
+            if (!track || !track.releaseTitle || /^unknown\b/i.test(track.releaseTitle)) return null;
+            const key = Library.albumKey({
+                title: track.releaseTitle,
+                artistName: track.artistName,
+                siteUrl: track.siteUrl
+            });
+            const live = key && liveAlbumIndex.get(key);
+            if (live) return live;
+            const matchingTracks = allTracks.filter(t =>
+                t.releaseTitle === track.releaseTitle && t.artistName === track.artistName
+            );
+            return {
+                title: track.releaseTitle,
+                artistName: track.artistName,
+                coverUrl: track.coverUrl,
+                siteUrl: track.siteUrl,
+                tracks: matchingTracks.length ? matchingTracks : [track]
+            };
+        }
+
         function updateNowPlayingActions() {
             const track = queue.current;
             const has = !!track;
             const fav = has && Library.isFavorite(track);
+            const album = has ? albumFromTrack(track) : null;
+            const albumSaved = !!album && Library.isAlbumFavorite(album);
             const following = has && Library.isArtistFollowed(track.artistName);
 
             [el('npFav'), el('npAdd'), el('npFollow'), el('miniFav')].forEach(b => { b.disabled = !has; });
+            el('npAlbum').disabled = !album;
             el('npFav').innerHTML = `<i class="${fav ? 'fas' : 'far'} fa-heart"></i>`;
             el('npFav').classList.toggle('is-fav', !!fav);
             el('npFav').setAttribute('aria-pressed', String(!!fav));
+            el('npAlbum').classList.toggle('is-album', albumSaved);
+            el('npAlbum').setAttribute('aria-pressed', String(albumSaved));
+            el('npAlbum').title = albumSaved ? 'Remove album from favorites' : 'Save album to favorites';
             el('miniFav').innerHTML = `<i class="${fav ? 'fas' : 'far'} fa-heart"></i>`;
             el('miniFav').classList.toggle('is-fav', !!fav);
             el('miniFav').setAttribute('aria-pressed', String(!!fav));
@@ -1157,13 +1330,32 @@
                 sync = Sync.createSync({
                     instance,
                     identity,
-                    onStatus: renderSyncStatus
+                    onStatus: (status) => {
+                        renderSyncStatus();
+                        maybeAutoImportFromInstances(status);
+                    }
                 });
                 sync.start();
             } catch (e) {
                 console.warn('[player] sync unavailable:', e);
             }
             renderSyncStatus();
+        }
+
+        async function maybeAutoImportFromInstances(status) {
+            if (!status || !status.connected || autoImportedThisSession) return;
+            autoImportedThisSession = true;
+            const instances = InstanceImport.readLinkedInstances();
+            if (!instances.length) return;
+            try {
+                await InstanceImport.importFrom(instances, {
+                    liveIndex,
+                    liveAlbumIndex,
+                    respectTombstones: true
+                });
+            } catch (e) {
+                console.warn('[player] auto-import from linked instances failed:', e);
+            }
         }
 
         function renderSyncStatus() {
@@ -1322,14 +1514,17 @@
                 return;
             }
             showToast(`Importing from ${instances.length} instance${instances.length === 1 ? '' : 's'}…`);
-            const summary = await InstanceImport.importFrom(instances, { liveIndex });
+            const summary = await InstanceImport.importFrom(instances, { liveIndex, liveAlbumIndex });
             showToast(InstanceImport.describeImport(summary));
             summary.instances.filter((i) => i.error).forEach((i) => {
                 console.warn(`[player] import from ${i.domain} failed: ${i.error}`);
             });
-            if (summary.added) {
-                view = 'favorites';
+            if (summary.added || summary.albumsAdded || summary.artistsAdded || summary.playlists) {
+                view = summary.added
+                    ? 'favorites'
+                    : (summary.albumsAdded ? 'albums' : (summary.artistsAdded ? 'artists' : 'playlists'));
                 openPlaylistId = null;
+                openAlbumKey = null;
                 openArtist = null;
                 renderView();
             }
@@ -1340,7 +1535,7 @@
             const btn = el('importInstancesBtn');
             btn.innerHTML = `<i class="fas fa-star w-4 mr-2 text-text-muted"></i>Import stars from your instances${count ? ` <span class="text-[10px] text-text-muted">(${count})</span>` : ''}`;
             btn.title = count
-                ? 'Copy the tracks you starred on your own instances into this library'
+                ? 'Copy your starred tracks, albums, followed artists, and public playlists from linked instances'
                 : 'Link an instance on the Profile page first';
         }
 

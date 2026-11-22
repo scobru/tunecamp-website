@@ -60,6 +60,43 @@ ok(persisted.favorites['fp:blue room::nina k'].deletedAt > 0, 'tombstone written
 // --- artists --------------------------------------------------------------
 ok(L.toggleArtist('Nina K') === true && L.isArtistFollowed('nina  k') === true, 'follow artist');
 ok(L.toggleArtist('') === false && L.listArtists().length === 1, 'empty artist ignored');
+ok(L.addArtist('Nina K') === false, 'adding already followed artist is idempotent');
+L.toggleArtist('Tombstoned Artist');
+L.toggleArtist('Tombstoned Artist');
+ok(L.addArtist('Tombstoned Artist', { respectTombstone: true }) === false, 'respectTombstone blocks resurrecting unfollowed artist');
+
+// --- albums ---------------------------------------------------------------
+const al = (over) => Object.assign({
+    id: 5, title: 'Playground', artistName: 'Homologo', year: 2026, type: 'album',
+    coverUrl: 'https://a.test/al.jpg', siteUrl: 'https://a.test',
+    tracks: [t({ id: 51, title: 'Vetta', artistName: 'Homologo', releaseTitle: 'Playground' })]
+}, over);
+ok(L.albumKey(al()) === 'al:playground::homologo', 'album fingerprint key');
+ok(L.albumCanonicalId(al()) === 'tc:v1:al:a.test/5', 'album canonical id');
+ok(L.isAlbumFavorite(al()) === false, 'album not saved initially');
+ok(L.toggleAlbum(al()) === true && L.countAlbums() === 1, 'toggle album on');
+ok(L.isAlbumFavorite(al({ siteUrl: 'https://b.test', id: 99 })) === true, 'album recognised across instances');
+ok(L.addAlbum(al()) === false, 'adding already saved album is idempotent');
+ok(L.toggleAlbum(al()) === false && L.countAlbums() === 0, 'toggle album off');
+ok(L.addAlbum(al(), { respectTombstone: true }) === false, 'respectTombstone blocks resurrecting unstarred album');
+const persistedAlbum = JSON.parse(store.get('tc_library_v1'));
+ok(persistedAlbum.albums['al:playground::homologo'].deletedAt > 0, 'album tombstone written');
+
+// enriching an existing album snapshot without tracks
+L.clearAll();
+ok(L.addAlbum({ id: 5, title: 'Playground', artistName: 'Unknown Artist', siteUrl: 'https://a.test', tracks: [] }) === true, 'saves sparse album');
+const sparseKey = L.albumKey({ id: 5, title: 'Playground', artistName: 'Unknown Artist', siteUrl: 'https://a.test' });
+ok(L.hydrateAlbum(L.listAlbums()[0], new Map(), new Map(), [t({ title: 'Vetta', artistName: 'Homologo', releaseTitle: 'Playground' })]).tracks.length === 0,
+   'strict artist match when record has no tracks');
+const hydratedFromTracks = L.hydrateAlbum({ key: 'al:playground::homologo', title: 'Playground', artistName: 'Homologo', tracks: [] }, new Map(), new Map(), [t({ title: 'Vetta', artistName: 'Homologo', releaseTitle: 'Playground' })]);
+ok(hydratedFromTracks.tracks.length === 1, 'hydrates tracks from allTracks when album snapshot has none');
+ok(sparseKey.startsWith('tc:v1:al:'), 'unknown artist album falls back to canonical key');
+L.clearAll();
+L.addAlbum(al({ tracks: [] }));
+L.addAlbum(al());
+ok(L.listAlbums()[0].tracks.length === 1, 're-adding enriches sparse album with tracks');
+L.clearAll();
+L.toggleArtist('Nina K');
 
 // --- playlists ------------------------------------------------------------
 const pl = L.createPlaylist('Late night');
@@ -87,12 +124,13 @@ ok(L.hydrate(L.snapshot(t()), new Map()).audioUrl === 'https://a.test/s.mp3', 'f
 
 // --- export / import ------------------------------------------------------
 L.toggleFavorite(t());
+L.toggleAlbum(al());
 const dump = L.exportJson();
 L.clearAll();
-ok(L.countFavorites() === 0, 'cleared');
+ok(L.countFavorites() === 0 && L.countAlbums() === 0, 'cleared');
 const summary = L.importJson(dump);
-ok(summary.favorites === 1 && L.isFavorite(t()), 'import restores favourites');
-ok(L.importJson(dump).favorites === 1, 'import is idempotent');
+ok(summary.favorites === 1 && summary.albums === 1 && L.isFavorite(t()) && L.isAlbumFavorite(al()), 'import restores favourites and albums');
+ok(L.importJson(dump).favorites === 1 && L.importJson(dump).albums === 1, 'import is idempotent');
 try { L.importJson('not json'); throw new Error('should have thrown'); }
 catch (e) { ok(/valid TuneCamp library/.test(e.message), 'bad import rejected'); }
 
@@ -118,8 +156,11 @@ ok(L.countFavorites() === 0, 'a stale add cannot resurrect a deleted item');
 // two devices editing different items keep both
 L.clearAll();
 L.toggleFavorite(t());
-L.mergeRemote({ favorites: { 'fp:other::band': { key: 'fp:other::band', title: 'Other', artistName: 'Band', addedAt: Date.now() } } });
-ok(L.countFavorites() === 2, 'per-item merge keeps both devices\' work');
+L.mergeRemote({
+    favorites: { 'fp:other::band': { key: 'fp:other::band', title: 'Other', artistName: 'Band', addedAt: Date.now() } },
+    albums: { 'al:playground::homologo': al({ addedAt: Date.now() }) }
+});
+ok(L.countFavorites() === 2 && L.countAlbums() === 1, 'per-item merge keeps both devices\' work including albums');
 
 // playlists merge on updatedAt, not on content
 const mine = L.createPlaylist('Mine');
