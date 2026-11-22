@@ -85,18 +85,17 @@
                 <div class="inline-flex items-center gap-2 px-3 py-1 bg-primary/10 border border-primary/20 rounded-full text-xs font-semibold text-primary mb-4">
                     <i class="fas fa-desktop"></i> Desktop Companion for TuneCamp
                 </div>
-                <div class="flex flex-wrap gap-2 mb-4">
+                <div class="flex flex-wrap justify-center gap-2 mb-4">
                     <span class="px-3 py-1 bg-primary/10 border border-primary/20 rounded-full text-xs font-medium text-primary">Windows</span>
                     <span class="px-3 py-1 bg-purple-500/10 border border-purple-500/20 rounded-full text-xs font-medium text-purple-400">macOS</span>
                     <span class="px-3 py-1 bg-emerald-500/10 border border-emerald-500/20 rounded-full text-xs font-medium text-emerald-400">Linux</span>
-                    <span class="px-3 py-1 bg-orange-500/10 border border-orange-500/20 rounded-full text-xs font-medium text-orange-400">Android</span>
                     <span class="px-3 py-1 bg-gray-500/10 border border-gray-500/20 rounded-full text-xs font-medium text-gray-400">CLI Daemon</span>
                 </div>
                 <h1 class="font-display text-4xl md:text-6xl font-extrabold tracking-tight mb-6">
-                    Download. Organize. <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-pink-500">Share.</span>
+                    Search. Download. <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-pink-500">Share.</span>
                 </h1>
                 <p class="text-lg text-text-muted leading-relaxed mb-8">
-                    Sidecamp is the desktop companion app for TuneCamp. Search and download music across 7 sources (Soulseek, torrents, YouTube, Bandcamp, and more) — then organize folders, build CDJ-ready playlists, play tracks with a scrolling waveform, and share your collection back to the network as a peer node.
+                    Sidecamp is the compact desktop companion app for TuneCamp. Search and download music across 7 sources (Soulseek, SoundCloud, Bandcamp, torrents, Archive.org, YouTube, and the TuneCamp peer network) — preview tracks in-app, upload directly to your TuneCamp instance, and share your local folders back to the network as a peer node.
                 </p>
                 <div class="flex flex-col sm:flex-row gap-4 justify-center">
                     <a href="https://github.com/scobru/sidecamp" target="_blank" class="btn-primary">
@@ -111,8 +110,8 @@
             <!-- Screenshot Showcase (Tabbed) -->
             <section class="mb-24">
                 <div class="text-center mb-8">
-                    <h2 class="font-display text-2xl md:text-3xl font-bold mb-2">Modern Desktop GUI Dashboard</h2>
-                    <p class="text-text-muted">A sleek, low-overhead graphical client for easy library management and P2P downloading.</p>
+                    <h2 class="font-display text-2xl md:text-3xl font-bold mb-2">Compact Desktop GUI</h2>
+                    <p class="text-text-muted">A minimal, edge-to-edge desktop client for fast P2P downloading, uploads, and peer file sharing.</p>
                 </div>
                 
                 <div class="bg-white/5 border border-white/10 rounded-2xl p-4 sm:p-6 shadow-2xl backdrop-blur-md">
@@ -124,12 +123,6 @@
                         <button onclick="switchTab('network')" id="tab-network" class="px-4 py-2 text-sm font-semibold rounded-lg text-text-muted hover:text-white hover:bg-white/5 transition-all">
                             🌐 P2P Network
                         </button>
-                        <button onclick="switchTab('playlists')" id="tab-playlists" class="px-4 py-2 text-sm font-semibold rounded-lg text-text-muted hover:text-white hover:bg-white/5 transition-all">
-                            🎧 DJ Playlists & CDJ
-                        </button>
-                        <button onclick="switchTab('organize')" id="tab-organize" class="px-4 py-2 text-sm font-semibold rounded-lg text-text-muted hover:text-white hover:bg-white/5 transition-all">
-                            📁 Library Organizer
-                        </button>
                     </div>
 
                     <!-- Display Window -->
@@ -140,7 +133,7 @@
                     <!-- Caption -->
                     <div class="mt-4 p-4 bg-white/3 border border-white/5 rounded-xl text-sm">
                         <p id="showcase-caption" class="text-text-muted leading-relaxed">
-                            <strong>Search & Download:</strong> Unified multi-source search across Soulseek, SoundCloud, Bandcamp, Torrent, P2P Network, Archive.org, and YouTube — all from one interface with real-time download logs.
+                            <strong>Search & Download:</strong> Unified multi-source search across Soulseek, SoundCloud, Bandcamp, Torrent, P2P Network, Archive.org, and YouTube — all from one compact workspace with an inline transfer queue.
                         </p>
                     </div>
                 </div>
@@ -151,24 +144,16 @@
                 const tabData = {
                     search: {
                         img: 'screenshots/sidecamp-search.png',
-                        caption: '<strong>Search & Download:</strong> Unified multi-source search across Soulseek, SoundCloud, Bandcamp, Torrent, P2P Network, Archive.org, and YouTube — all from one interface with real-time download logs.'
+                        caption: '<strong>Search & Download:</strong> Unified multi-source search across Soulseek, SoundCloud, Bandcamp, Torrent, P2P Network, Archive.org, and YouTube — all from one compact workspace with an inline transfer queue.'
                     },
                     network: {
                         img: 'screenshots/sidecamp-network.png',
-                        caption: '<strong>P2P Network Explorer:</strong> Connect with other TuneCamp nodes and the central catalog. Browse shared peer libraries and download tracks on-demand via direct peer-to-peer transfers.'
-                    },
-                    playlists: {
-                        img: 'screenshots/sidecamp-playlists.png',
-                        caption: '<strong>DJ Playlists & CDJ Export:</strong> Build custom sets from your library, organize track orders, import/export playlist JSONs, and export CDJ-ready folders ready for club performances.'
-                    },
-                    organize: {
-                        img: 'screenshots/sidecamp-organize.png',
-                        caption: '<strong>Library Organizer:</strong> Automatically sort, rename, and deduplicate your local audio folders by genre and artist, with tag scanning and bulk file changes preview.'
+                        caption: '<strong>P2P Network Explorer:</strong> Connect with your TuneCamp instance catalog, federated instances, and live peer nodes. Stream tracks in-app or download directly with licensing awareness.'
                     }
                 };
 
                 function switchTab(tabKey) {
-                    const keys = ['search', 'network', 'playlists', 'organize'];
+                    const keys = ['search', 'network'];
                     
                     // Update active button state
                     keys.forEach(k => {
@@ -211,40 +196,7 @@
                         <div>
                             <h3 class="font-display text-lg font-bold mb-2">Multi-Source Search & Download</h3>
                             <p class="text-text-muted text-sm leading-relaxed">
-                                Unified search across Soulseek, SoundCloud, Bandcamp, torrents, the Internet Archive (archive.org), and the TuneCamp peer network — all simultaneously or filtered by platform with real-time download logs.
-                            </p>
-                        </div>
-                    </div>
-                    <div class="glass-card flex gap-5">
-                        <div class="w-12 h-12 shrink-0 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary text-xl">
-                            <i class="fas fa-music"></i>
-                        </div>
-                        <div>
-                            <h3 class="font-display text-lg font-bold mb-2">Audio Library & Waveform Player</h3>
-                            <p class="text-text-muted text-sm leading-relaxed">
-                                Browse your downloaded music library with an in-app player and a 60fps Rekordbox-style scrolling waveform canvas. Edit ID3 tags (title, artist, album) and rename files in place.
-                            </p>
-                        </div>
-                    </div>
-                    <div class="glass-card flex gap-5">
-                        <div class="w-12 h-12 shrink-0 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary text-xl">
-                            <i class="fas fa-compact-disc"></i>
-                        </div>
-                        <div>
-                            <h3 class="font-display text-lg font-bold mb-2">DJ Playlists & CDJ Export</h3>
-                            <p class="text-text-muted text-sm leading-relaxed">
-                                Build and curate DJ sets directly from your library, reorder tracks, import/export playlist JSONs, and export flat CDJ-ready USB folders with UTF-8 M3U8 playlists for Pioneer CDJs.
-                            </p>
-                        </div>
-                    </div>
-                    <div class="glass-card flex gap-5">
-                        <div class="w-12 h-12 shrink-0 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary text-xl">
-                            <i class="fas fa-wand-magic-sparkles"></i>
-                        </div>
-                        <div>
-                            <h3 class="font-display text-lg font-bold mb-2">Folder Organizer & Deduplication</h3>
-                            <p class="text-text-muted text-sm leading-relaxed">
-                                Automatically scan, rename, and sort any local music folder by Artist, Album, or Genre. Detect duplicate tracks and auto-fill missing genre metadata using Beatport and MusicBrainz APIs.
+                                Unified search across Soulseek, SoundCloud, Bandcamp, torrents, Archive.org, YouTube, and the TuneCamp peer network — simultaneously or filtered by source, with a live inline transfer queue.
                             </p>
                         </div>
                     </div>
@@ -255,7 +207,7 @@
                         <div>
                             <h3 class="font-display text-lg font-bold mb-2">P2P Network Explorer</h3>
                             <p class="text-text-muted text-sm leading-relaxed">
-                                Browse tracks shared by connected TuneCamp nodes and the central catalog. Live licensing awareness respects release terms: tracks marked <code>For sale</code>, <code>Stream only</code>, or <code>External</code> stream safely with protected downloads.
+                                Browse tracks from your connected instance catalog, federated instances, and connected peers. Live licensing awareness respects release terms: tracks marked <code>For sale</code>, <code>Stream only</code>, or <code>External</code> stream safely with protected downloads.
                             </p>
                         </div>
                     </div>
@@ -272,12 +224,12 @@
                     </div>
                     <div class="glass-card flex gap-5">
                         <div class="w-12 h-12 shrink-0 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary text-xl">
-                            <i class="fa-solid fa-shield-halved"></i>
+                            <i class="fas fa-folder-open"></i>
                         </div>
                         <div>
-                            <h3 class="font-display text-lg font-bold mb-2">Granular Sharing Permissions</h3>
+                            <h3 class="font-display text-lg font-bold mb-2">Shared Files Browser & Built-in Player</h3>
                             <p class="text-text-muted text-sm leading-relaxed">
-                                Control access folder-by-folder in real time. Choose exactly which folders allow peer downloads and which remain streaming-only with the toggle of a switch.
+                                Navigate your Downloads and shared folders, create subfolders, move or delete files and directories, and audition local or remote audio tracks directly with the built-in player bar.
                             </p>
                         </div>
                     </div>
@@ -286,9 +238,20 @@
                             <i class="fas fa-upload"></i>
                         </div>
                         <div>
-                            <h3 class="font-display text-lg font-bold mb-2">Direct Upload to TuneCamp</h3>
+                            <h3 class="font-display text-lg font-bold mb-2">Dedicated Upload to TuneCamp</h3>
                             <p class="text-text-muted text-sm leading-relaxed">
-                                Push tracks from your local library directly to your TuneCamp account. Metadata (title, artist, album) is pre-filled from saved ID3 tags — edit before upload in one click.
+                                Drag and drop or pick local audio files into a queue, edit title, artist, and album metadata per file, and upload tracks individually or in batch to your TuneCamp account.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="glass-card flex gap-5">
+                        <div class="w-12 h-12 shrink-0 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary text-xl">
+                            <i class="fas fa-sliders"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-display text-lg font-bold mb-2">Compact Minimal Desktop UX</h3>
+                            <p class="text-text-muted text-sm leading-relaxed">
+                                Edge-to-edge Electron workspace designed for desktop density: collapsible sidebar, contextual header actions, compact transfer rows, unified terminal logs, and 5 themes (Dark, Nordic, Nordic Dark, Light, Grey).
                             </p>
                         </div>
                     </div>
@@ -299,7 +262,7 @@
                         <div>
                             <h3 class="font-display text-lg font-bold mb-2">BitTorrent / WebTorrent Engine</h3>
                             <p class="text-text-muted text-sm leading-relaxed">
-                                Add magnet links or torrent files directly; download and seed from your desktop with live peer counts, speed metrics, and progress tracking.
+                                Add magnet links or torrent files directly; download and seed from your desktop with live speed metrics, progress tracking, cancel/resume controls, and custom VPN port support.
                             </p>
                         </div>
                     </div>
@@ -350,7 +313,7 @@
                                 <span class="w-7 h-7 rounded-full bg-primary/25 border border-primary/40 flex items-center justify-center text-primary font-bold text-xs">1</span>
                                 <h3 class="font-display font-semibold text-lg">Install</h3>
                             </div>
-                            <p class="text-text-muted text-sm mb-3">Download for your platform:</p>
+                            <p class="text-text-muted text-sm mb-3">Download for your desktop platform:</p>
                             <div class="flex flex-wrap gap-3 mb-4">
                                 <a href="https://github.com/scobru/sidecamp/releases/latest" target="_blank" class="btn-secondary text-sm px-4 py-2 flex items-center gap-2">
                                     <i class="fab fa-windows"></i> Windows (.exe)
@@ -360,9 +323,6 @@
                                 </a>
                                 <a href="https://github.com/scobru/sidecamp/releases/latest" target="_blank" class="btn-secondary text-sm px-4 py-2 flex items-center gap-2">
                                     <i class="fab fa-linux"></i> Linux (AppImage / .deb)
-                                </a>
-                                <a href="https://github.com/scobru/sidecamp/releases/latest" target="_blank" class="btn-secondary text-sm px-4 py-2 flex items-center gap-2">
-                                    <i class="fab fa-android"></i> Android (APK)
                                 </a>
                             </div>
                             <p class="text-text-muted text-sm mb-3">All releases: <a href="https://github.com/scobru/sidecamp/releases" target="_blank" class="text-primary hover:underline">GitHub Releases</a></p>
@@ -382,13 +342,13 @@ npm run build --workspace apps/sidecamp    # build installer</code></pre>
                         <div>
                             <div class="flex items-center gap-3 mb-3">
                                 <span class="w-7 h-7 rounded-full bg-primary/25 border border-primary/40 flex items-center justify-center text-primary font-bold text-xs">2</span>
-                                <h3 class="font-display font-semibold text-lg">Configure in Settings</h3>
+                                <h3 class="font-display font-semibold text-lg">Connect &amp; Configure</h3>
                             </div>
-                            <p class="text-text-muted text-sm mb-3">No config files needed. Open Sidecamp and go to <strong class="text-white">Settings</strong>:</p>
+                            <p class="text-text-muted text-sm mb-3">No config files needed. Sign in on launch or fine-tune everything in <strong class="text-white">Settings</strong>:</p>
                             <ul class="text-text-muted text-sm space-y-2 list-none">
-                                <li class="flex gap-2"><span class="text-primary">→</span> Enter your <strong class="text-white">TuneCamp Server URL</strong> and paste your <strong class="text-white">JWT Token</strong> to enable uploads and Network Explorer.</li>
-                                <li class="flex gap-2"><span class="text-primary">→</span> Add optional <strong class="text-white">Soulseek credentials</strong> to search peer-to-peer audio networks.</li>
-                                <li class="flex gap-2"><span class="text-primary">→</span> Select local directories under <strong class="text-white">Sharing</strong> to share music folders with your instance.</li>
+                                <li class="flex gap-2"><span class="text-primary">→</span> Enter your <strong class="text-white">TuneCamp Server URL</strong> and sign in / register (or paste your <strong class="text-white">JWT Token</strong>) to enable uploads and Network Explorer.</li>
+                                <li class="flex gap-2"><span class="text-primary">→</span> Add optional <strong class="text-white">Soulseek credentials</strong>, a custom <strong class="text-white">Library Folder</strong>, and a <strong class="text-white">Torrent Port</strong> if pinning behind a VPN.</li>
+                                <li class="flex gap-2"><span class="text-primary">→</span> Choose <strong class="text-white">Shared Music Folders</strong> to expose over the peer tunnel.</li>
                             </ul>
                         </div>
 
@@ -397,7 +357,7 @@ npm run build --workspace apps/sidecamp    # build installer</code></pre>
                                 <span class="w-7 h-7 rounded-full bg-primary/25 border border-primary/40 flex items-center justify-center text-primary font-bold text-xs">3</span>
                                 <h3 class="font-display font-semibold text-lg">Start Using</h3>
                             </div>
-                            <p class="text-text-muted text-sm">Use <strong class="text-white">Search & Download</strong> to find and fetch music across 7 platforms, organize folders and build CDJ playlists in <strong class="text-white">Library</strong>, browse peers in <strong class="text-white">Network</strong>, and manage folders and permissions in <strong class="text-white">Sharing</strong>.</p>
+                            <p class="text-text-muted text-sm">Use <strong class="text-white">Search</strong> to find and fetch music across 7 sources and track active <strong class="text-white">Transfers</strong>, browse federated catalogs and peers in <strong class="text-white">Network</strong>, manage folders or start peer sharing in <strong class="text-white">Sharing</strong>, push files to your instance in <strong class="text-white">Upload</strong>, and view logs or themes in <strong class="text-white">Settings</strong>.</p>
                         </div>
                     </div>
                 </div>
