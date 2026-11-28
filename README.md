@@ -5,7 +5,7 @@ The official landing page, global community directory, and browser-based communi
 ## Features
 
 - **Marketing Landing Page**: Visual presentation of TuneCamp's core features, deployment guides, and companion projects.
-- **Community Directory (`community.html`)**: Real-time discovery of live, public TuneCamp instances querying the public `/api/community/sites` REST endpoint of directory seeds.
+- **Community Directory (`index.html`)**: Real-time discovery of live, public TuneCamp instances querying the public `/api/community/sites` REST endpoint of directory seeds.
 - **Community Player (`player.html`)**: A client-side audio player that aggregates and plays tracks across all discovered active TuneCamp instances in the network.
 - **Personal Library**: Favourites, playlists, followed artists and recently played, saved in the visitor's own browser — no account, no server, nothing leaves the device. Export and import it as JSON from the player's library menu.
 - **Optional FID Sync**: With a FID identity unlocked on the Profile page, the same library follows the listener across devices through the TuneCamp instance their identity is linked to, encrypted to their own key. Playlists they explicitly publish get a shareable link anyone can open.
@@ -34,9 +34,9 @@ Since this is a client-side static site, no build steps are required.
 
 ## Development
 
-The project uses Tailwind CSS (v4) loaded via CDN:
+The project uses Tailwind CSS (v4) bundled locally in `vendor/tailwind.js`:
 ```html
-<script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+<script src="vendor/tailwind.js"></script>
 ```
 
 ### Personal library

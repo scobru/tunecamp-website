@@ -95,25 +95,6 @@
 
     <!-- Nav -->
     <tc-header active="manifesto"></tc-header>
-    <script>
-        (function () {
-            const btn = document.getElementById('menuToggle');
-            const menu = document.getElementById('mobileMenu');
-            if (btn && menu) {
-                btn.addEventListener('click', () => {
-                    const open = menu.classList.toggle('hidden') === false;
-                    btn.setAttribute('aria-expanded', String(open));
-                    btn.querySelector('i').className = open ? 'fas fa-times text-lg' : 'fas fa-bars text-lg';
-                });
-            }
-            const moreBtn = document.getElementById('moreBtn');
-            const moreMenu = document.getElementById('moreMenu');
-            if (moreBtn && moreMenu) {
-                moreBtn.addEventListener('click', e => { e.stopPropagation(); moreMenu.classList.toggle('hidden'); });
-                document.addEventListener('click', () => moreMenu.classList.add('hidden'));
-            }
-        })();
-    </script>
 
     <!-- Hero -->
     <header class="relative overflow-hidden border-b border-white/5">

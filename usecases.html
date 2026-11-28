@@ -62,25 +62,6 @@
 
     <!-- Nav -->
     <tc-header active="usecases"></tc-header>
-    <script>
-        (function () {
-            const btn = document.getElementById('menuToggle');
-            const menu = document.getElementById('mobileMenu');
-            if (btn && menu) {
-                btn.addEventListener('click', () => {
-                    const open = menu.classList.toggle('hidden') === false;
-                    btn.setAttribute('aria-expanded', String(open));
-                    btn.querySelector('i').className = open ? 'fas fa-times text-lg' : 'fas fa-bars text-lg';
-                });
-            }
-            const moreBtn = document.getElementById('moreBtn');
-            const moreMenu = document.getElementById('moreMenu');
-            if (moreBtn && moreMenu) {
-                moreBtn.addEventListener('click', e => { e.stopPropagation(); moreMenu.classList.toggle('hidden'); });
-                document.addEventListener('click', () => moreMenu.classList.add('hidden'));
-            }
-        })();
-    </script>
 
     <!-- Ambient glow -->
     <div class="absolute top-[-10%] left-1/2 -translate-x-1/2 w-[700px] h-[700px] bg-primary/15 blur-[130px] rounded-full pointer-events-none -z-10"></div>

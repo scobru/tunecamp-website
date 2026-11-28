@@ -60,25 +60,6 @@
 <body class="min-h-screen flex flex-col relative">
     <!-- Top Nav -->
     <tc-header active="about"></tc-header>
-    <script>
-        (function () {
-            const btn = document.getElementById('menuToggle');
-            const menu = document.getElementById('mobileMenu');
-            if (btn && menu) {
-                btn.addEventListener('click', () => {
-                    const open = menu.classList.toggle('hidden') === false;
-                    btn.setAttribute('aria-expanded', String(open));
-                    btn.querySelector('i').className = open ? 'fas fa-times text-lg' : 'fas fa-bars text-lg';
-                });
-            }
-            const moreBtn = document.getElementById('moreBtn');
-            const moreMenu = document.getElementById('moreMenu');
-            if (moreBtn && moreMenu) {
-                moreBtn.addEventListener('click', e => { e.stopPropagation(); moreMenu.classList.toggle('hidden'); });
-                document.addEventListener('click', () => moreMenu.classList.add('hidden'));
-            }
-        })();
-    </script>
 
     <!-- Ambient Glow -->
     <div
