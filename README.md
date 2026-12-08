@@ -8,8 +8,8 @@ The official landing page, global community directory, and browser-based communi
 - **Community Directory (`index.html`)**: Real-time discovery of live, public TuneCamp instances querying the public `/api/community/sites` REST endpoint of directory seeds.
 - **Community Player (`player.html`)**: A client-side audio player that aggregates and plays tracks across all discovered active TuneCamp instances in the network.
 - **Personal Library**: Favourites, playlists, followed artists and recently played, saved in the visitor's own browser — no account, no server, nothing leaves the device. Export and import it as JSON from the player's library menu.
-- **Optional FID Sync**: With a FID identity unlocked on the Profile page, the same library follows the listener across devices through the TuneCamp instance their identity is linked to, encrypted to their own key. Playlists they explicitly publish get a shareable link anyone can open.
-- **Import from your own instances**: the stars and public playlists on the TuneCamp instances linked to a FID identity can be copied into the player's library in one click.
+- **Optional Sync**: Signing in from the player's library menu with a username and password on any TuneCamp instance makes the same library follow the listener across devices through that instance. Playlists they explicitly publish get a shareable link anyone can open.
+- **Import from your instance**: once signed in, the stars and public playlists on that TuneCamp instance can be copied into the player's library in one click.
 - **Responsive & Premium UI**: Designed with customized glassmorphism, responsive Tailwind CSS grid, and smooth interactive elements.
 
 ## Getting Started
@@ -56,42 +56,37 @@ Storage goes through a backend interface (`setBackend`); the only one is
 localStorage. Cross-device sync is a layer on top, not a replacement: local
 stays the source of truth for rendering, and the sync only merges.
 
-### FID sync (`components/library-sync.js`)
+### Account sync (`components/library-sync.js`)
 
-Entirely optional, and inert until a FID identity has been unlocked on the
-Profile page (`tunecamp_zen_user`) and an instance is known: the first one the
-identity is linked to (`tunecamp_linked_instances`), or, on a new device, the one
-that answers `GET /api/auth/zen/library/<pub>/account` among the directory
-instances in `config.js`. It mirrors the library to that instance over plain
-HTTP, through the TuneCamp server's `/api/auth/zen/library/<pub>` routes:
+Entirely optional, and inert until the listener signs in from the player's
+library menu with the instance address, username and password of an account on
+a TuneCamp instance. `POST /api/library/login` returns a token with
+`scope: "library"` that opens only the library routes, never a session; the
+player keeps it with the instance and username in `tunecamp_library_session`.
+It mirrors the library over plain HTTP through `/api/library/me`:
 
 | Bucket | Contents | Visibility |
 | --- | --- | --- |
-| `favorites`, `albums`, `artists`, `playlists` | `{ d: ciphertext, at, del }` | encrypted in the browser (AES-GCM, key derived from the identity key) |
-| `shared` | `{ d: { name, items, owner }, at, del }` | public and in the clear |
+| `favorites`, `albums`, `artists`, `playlists` | `{ d: JSON, at, del }` | private to the account; readable by the instance operator |
+| `shared` | `{ d: { name, items, owner }, at, del }` | public: anyone with the link |
 
-Requests are signed with the identity key (`X-Fid-Auth: <ts>.<sig>` over the
-method, path, timestamp and body hash), and the instance only accepts a key that
-belongs to one of its own active accounts. Only the payload is encrypted —
-timestamps stay readable because the merge needs them, so the instance can see
-how many items an identity holds and when they changed, but not what they are.
-`shared` is the deliberate exception: a playlist the listener publishes,
-republished in the clear so that `player.html?pl=<pub>.<id>@<host>` opens for
-anyone. Unpublishing tombstones it and the link stops resolving. Listening
-history and player preferences are never synced.
+Records are not encrypted: the password reaches the instance at sign-in, so a
+key derived from it would hide nothing from the operator. A published playlist
+opens for anyone at `player.html?pl=<username>.<id>@<host>` (dots in the
+username are percent-encoded); unpublishing tombstones it and the link stops
+resolving. Listening history and player
+preferences are never synced.
 
 The player reads when it opens, when the tab becomes visible again and once a
 minute; writes are debounced. Last write wins by each record's own timestamp.
 When the instance is unreachable the library keeps working and the player says
-so rather than pretending to be synced. The profile card (name, bio, avatar) is
-kept in the browser only.
+so rather than pretending to be synced.
 
-### Importing from linked instances (`components/instance-import.js`)
+### Importing from your instance (`components/instance-import.js`)
 
-The Profile page links instances to a FID identity; each instance then exposes
-that account's public activity at `/api/auth/zen/user/<username>/public` — no
-session, wildcard CORS — so the player reads it directly and copies what it
-finds into the local library.
+Once signed in, the player reads the account's activity from
+`GET /api/library/me/instance` with the library token and copies what it finds
+into the local library.
 
 It is a copy, not a link: starring something on an instance later needs another
 run. Runs are idempotent — favourites are keyed by what a track *is*, and an
@@ -128,12 +123,8 @@ node tests/player.e2e.cjs     # the player: library, sharing, shared links
 ```
 
 `library-sync.test.js` stands in for the TuneCamp server with the same contract
-(signed requests, last write wins, tombstones, public shared playlists) and
+(password sign-in, bearer token, last write wins, tombstones, public shared playlists) and
 drives two devices through it, so the sync is proven end to end without any
 network.
 
 Feel free to open issues or PRs to improve discovery, player controls, or visual styles.
-
-## Linking a new FID key from an instance
-
-`profile.html#linkCode=<code>&instance=<host>` is opened by the instance's Profile page ("Link my FID identity"). After signing in with alias and passphrase, the page signs the instance challenge with the new key and binds it to the account; the code is read from the URL fragment, removed from the address bar, and only challenges with a plain username and a 32-hex nonce are ever signed.

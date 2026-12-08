@@ -1,11 +1,9 @@
 /**
- * Import what a listener already starred and followed on their own TuneCamp instances.
+ * Import what a listener already starred and followed on their TuneCamp instance.
  *
- * The Profile page links instances to a FID identity and stores the passports
- * in localStorage; each instance then exposes that account's public activity at
- * `/api/auth/zen/user/<username>/public` — no session needed, wildcard CORS, so
- * the player can read it directly. Starred tracks, albums, followed artists, and
- * public playlists found there are merged into the local library.
+ * Once signed in (see library-sync.js), the player reads the account's activity
+ * from `GET /api/library/me/instance` with the library token: starred tracks,
+ * albums, followed artists and public playlists are merged into the local library.
  *
  * One limit comes from the instance side:
  *
@@ -16,60 +14,16 @@
  */
 
 import * as Library from './library.js';
+import { readSession } from './library-sync.js';
 
 const REQUEST_TIMEOUT_MS = 12000;
 
-/**
- * The instances the Profile page has linked, from either of the two stores it
- * writes (the link flow uses one, the FID portal the other), or discovered on a
- * fresh device via `discoverInstance`.
- */
-export function readLinkedInstances() {
-    const read = (key) => {
-        try {
-            const parsed = JSON.parse(localStorage.getItem(key) || '[]');
-            return Array.isArray(parsed) ? parsed : [];
-        } catch (e) {
-            return [];
-        }
-    };
-
-    const identity = (() => {
-        try {
-            return JSON.parse(localStorage.getItem('tunecamp_zen_user') || 'null');
-        } catch (e) {
-            return null;
-        }
-    })();
-
-    const discoveredAccount = (() => {
-        try {
-            const parsed = JSON.parse(localStorage.getItem('tunecamp_sync_account') || 'null');
-            return parsed && parsed.origin && parsed.username
-                ? [{ instanceDomain: parsed.origin, localUsername: parsed.username }]
-                : [];
-        } catch (e) {
-            return [];
-        }
-    })();
-
-    const seen = new Set();
-    return read('tunecamp_linked_instances')
-        .concat(read('fid_registry'))
-        .concat(discoveredAccount)
-        .reduce((list, entry) => {
-            if (!entry) return list;
-            const domain = entry.instanceDomain || entry.instanceUrl;
-            const username = entry.localUsername || entry.username || (identity && identity.alias) || '';
-            if (!domain || !username) return list;
-            const host = String(domain).replace(/^https?:\/\//, '').replace(/\/.*$/, '');
-            const key = `${host}::${username}`;
-            if (seen.has(key)) return list;
-            seen.add(key);
-            const isLocal = /^localhost(?::\d+)?$/i.test(host);
-            list.push({ domain: host, username, baseUrl: `${isLocal ? 'http' : 'https'}://${host}` });
-            return list;
-        }, []);
+/** The signed-in instance as a one-element list (importFrom takes several), or []. */
+export function readInstances() {
+    const session = readSession();
+    if (!session) return [];
+    const url = new URL(session.instance);
+    return [{ domain: url.host, username: session.username, baseUrl: url.origin, token: session.token }];
 }
 
 function toAbsolute(url, baseUrl) {
@@ -133,9 +87,9 @@ export function resolveAgainstNetwork(track, liveIndex) {
     return live || track;
 }
 
-async function fetchJson(url) {
+async function fetchJson(url, headers = {}) {
     const res = await fetch(url, {
-        headers: { Accept: 'application/json' },
+        headers: { Accept: 'application/json', ...headers },
         signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -237,10 +191,10 @@ export async function resolveAlbum(album, instance, { liveAlbumIndex, liveIndex,
     return resolved;
 }
 
-/** Reads one instance's public activity for the linked account. */
+/** Reads the signed-in account's activity on its instance. */
 export async function fetchInstanceActivity(instance, { fetchImpl } = {}) {
     const get = fetchImpl || fetchJson;
-    const data = await get(`${instance.baseUrl}/api/auth/zen/user/${encodeURIComponent(instance.username)}/public`);
+    const data = await get(`${instance.baseUrl}/api/library/me/instance`, { Authorization: `Bearer ${instance.token}` });
     return {
         likes: Array.isArray(data && data.publicLikes) ? data.publicLikes : [],
         artists: Array.isArray(data && data.publicArtists) ? data.publicArtists : [],
@@ -279,7 +233,7 @@ async function importPlaylist(instance, entry, { liveIndex, fetchImpl }) {
 }
 
 /**
- * Imports every linked instance's track likes, album likes, followed artists,
+ * Imports every given instance's track likes, album likes, followed artists,
  * and the tracks of any public playlist the instance is new enough to expose.
  * Idempotent: running it again re-adds nothing, because items are keyed by what
  * they are and imported playlists carry where they came from.
@@ -366,7 +320,7 @@ export async function importFrom(instances, { liveIndex, liveAlbumIndex, fetchIm
 
 /** One line summing up a run, for the menu. */
 export function describeImport(summary) {
-    if (!summary.instances.length) return 'No linked instances to import from.';
+    if (!summary.instances.length) return 'Sign in to an instance to import from it.';
     const failed = summary.instances.filter((i) => i.error);
     const parts = [];
     if (summary.added) parts.push(`${summary.added} favourite${summary.added === 1 ? '' : 's'} imported`);

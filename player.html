@@ -138,7 +138,7 @@
                 </button>
                 <div id="libraryMenu" class="hidden absolute right-0 mt-2 w-72 glass-panel rounded-xl p-2 z-50 text-sm">
                     <div id="syncStatus" class="px-3 py-2 mb-1 rounded-lg bg-white/5 text-xs leading-snug"></div>
-                    <button data-act="import-instances" id="importInstancesBtn" class="w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 transition-colors"><i class="fas fa-star w-4 mr-2 text-text-muted"></i>Import stars from your instances</button>
+                    <button data-act="import-instances" id="importInstancesBtn" class="w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 transition-colors"><i class="fas fa-star w-4 mr-2 text-text-muted"></i>Import stars from your instance</button>
                     <button data-act="export" class="w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 transition-colors"><i class="fas fa-download w-4 mr-2 text-text-muted"></i>Export library (.json)</button>
                     <button data-act="import" class="w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 transition-colors"><i class="fas fa-upload w-4 mr-2 text-text-muted"></i>Import library&hellip;</button>
                     <button data-act="clear" class="w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 text-red-300 transition-colors"><i class="fas fa-trash w-4 mr-2"></i>Clear library</button>
@@ -296,7 +296,7 @@
         let isRepeat = false;
         let pendingSeek = 0;
         let pickerTrack = null;
-        /** The FID sync handle, once an identity has been unlocked. */
+        /** The sync handle, once signed in to an instance. */
         let sync = null;
         let autoImportedThisSession = false;
         /** A playlist opened from a ?pl= link: read-only, someone else's. */
@@ -1319,40 +1319,52 @@
 
         /**
          * The library works with no account at all; this only adds cross-device
-         * sync when a FID identity has already been unlocked on the Profile
-         * page and linked to an instance, which is where the library is stored.
+         * sync once the listener signs in with an account on a TuneCamp instance,
+         * which is where the library is stored.
          */
-        async function initSync() {
+        function initSync() {
+            const session = Sync.readSession();
+            if (session) {
+                try {
+                    sync = Sync.createSync({
+                        session,
+                        onStatus: (status) => {
+                            renderSyncStatus();
+                            maybeAutoImportFromInstances(status);
+                        }
+                    });
+                    sync.start();
+                } catch (e) {
+                    console.warn('[player] sync unavailable:', e);
+                }
+            }
             renderSyncStatus();
-            const identity = await Sync.readValidIdentity();
-            if (!identity) return renderSyncStatus();
-            let instance = Sync.readInstance();
-            if (!instance) {
-                // A new device has no linked passport: ask the directory where this key has an account.
-                instance = await Sync.discoverInstance({ pub: identity.pair.pub, directory: window.TUNECAMP_DIRECTORY });
-                if (instance) Sync.rememberInstance(instance);
-            }
-            if (!instance) return renderSyncStatus();
+        }
+
+        async function signInFromForm(form) {
+            const data = new FormData(form);
+            const button = form.querySelector('button[type=submit]');
+            button.disabled = true;
             try {
-                sync = Sync.createSync({
-                    instance,
-                    identity,
-                    onStatus: (status) => {
-                        renderSyncStatus();
-                        maybeAutoImportFromInstances(status);
-                    }
-                });
-                sync.start();
+                await Sync.signIn({ instance: data.get('instance'), username: data.get('username'), password: data.get('password') });
+                initSync();
             } catch (e) {
-                console.warn('[player] sync unavailable:', e);
+                form.querySelector('[data-error]').textContent = e.message;
+                button.disabled = false;
             }
+        }
+
+        function signOutOfSync() {
+            if (sync) sync.stop();
+            sync = null;
+            Sync.signOut();
             renderSyncStatus();
         }
 
         async function maybeAutoImportFromInstances(status) {
             if (!status || !status.connected || autoImportedThisSession) return;
             autoImportedThisSession = true;
-            const instances = InstanceImport.readLinkedInstances();
+            const instances = InstanceImport.readInstances();
             if (!instances.length) return;
             try {
                 await InstanceImport.importFrom(instances, {
@@ -1361,29 +1373,30 @@
                     respectTombstones: true
                 });
             } catch (e) {
-                console.warn('[player] auto-import from linked instances failed:', e);
+                console.warn('[player] auto-import from your instance failed:', e);
             }
         }
 
         function renderSyncStatus() {
             renderImportButton();
             const box = el('syncStatus');
-            const identity = Sync.readIdentity();
+            const session = Sync.readSession();
             // The footer note below the menu would otherwise keep claiming the
             // library never leaves this browser while it is being synced.
-            el('libraryMenuNote').textContent = identity && sync && sync.status().enabled
-                ? 'Also synced to your account, encrypted. Export still gives you a copy you own outright.'
+            el('libraryMenuNote').textContent = session && sync && sync.status().enabled
+                ? 'Also synced to your account. Export still gives you a copy you own outright.'
                 : 'Saved in this browser only. Export to move it to another device.';
-            if (!identity) {
-                box.innerHTML = `<span class="text-text-muted">Saved in this browser only.</span>
-                    <a href="profile.html" class="text-primary hover:underline">Sign in to sync your library</a>
-                    <span class="text-text-muted">to sync it across devices.</span>`;
-                return;
-            }
-            if (!sync) {
-                box.innerHTML = `<span class="text-text-muted">Signed in as @${escapeHtml(identity.alias)}.</span>
-                    <a href="profile.html" class="text-primary hover:underline">Link an instance</a>
-                    <span class="text-text-muted">to sync your library across devices.</span>`;
+            if (!session || !sync) {
+                const field = 'w-full px-2 py-1 rounded bg-black/30 border border-white/10 text-white';
+                box.innerHTML = `<p class="text-text-muted mb-2">Saved in this browser only. Sign in with your TuneCamp account to sync it across devices.</p>
+                    <form id="syncLogin" class="space-y-1.5">
+                        <input name="instance" required placeholder="Instance (e.g. music.example.org)" aria-label="Instance address" class="${field}" autocomplete="url">
+                        <input name="username" required placeholder="Username" aria-label="Username" class="${field}" autocomplete="username">
+                        <input name="password" type="password" required placeholder="Password" aria-label="Password" class="${field}" autocomplete="current-password">
+                        <button type="submit" class="w-full px-2 py-1 rounded bg-primary text-black font-medium">Sign in</button>
+                        <p data-error role="alert" class="text-amber-300/80"></p>
+                    </form>`;
+                el('syncLogin').addEventListener('submit', (e) => { e.preventDefault(); signInFromForm(e.target); });
                 return;
             }
             const status = sync.status();
@@ -1397,15 +1410,17 @@
                 : status.connected
                     ? (status.pending
                         ? `Sending ${status.pending} change${status.pending === 1 ? '' : 's'} to ${escapeHtml(host)}…`
-                        : `Up to date — ${items} mirrored, encrypted to your key, through ${escapeHtml(host)}.`)
+                        : `Up to date — ${items} mirrored to ${escapeHtml(host)}.`)
                     : `${escapeHtml(host)} is unreachable — your changes are saved here and will sync when it answers.`;
             box.innerHTML = `
                 <div class="flex items-center gap-2 text-white">
                     <i class="fas fa-rotate ${status.connected ? 'text-primary' : 'text-text-muted'}"></i>
-                    <span class="font-medium truncate">${status.connected ? 'Syncing as' : 'Sync pending —'} @${escapeHtml(identity.alias)}</span>
+                    <span class="font-medium truncate">${status.connected ? 'Syncing as' : 'Sync pending —'} @${escapeHtml(session.username)}</span>
+                    <button type="button" id="syncSignOut" class="ml-auto text-text-muted hover:text-white underline">Sign out</button>
                 </div>
                 <p class="text-text-muted/80 mt-1">${detail}</p>
                 ${status.lastError ? `<p class="text-amber-300/80 mt-1 truncate">${escapeHtml(status.lastError)}</p>` : ''}`;
+            el('syncSignOut').addEventListener('click', signOutOfSync);
         }
 
         /** Publishing a playlist republishes it in the clear — hence the wording. */
@@ -1417,15 +1432,15 @@
                 showToast('Playlist is private again');
                 return;
             }
-            const identity = Sync.readIdentity();
-            const instance = Sync.readInstance();
-            if (!identity || !instance) {
-                showToast('Sign in and link an instance on the Account page to share a playlist');
+            if (!sync) {
+                showToast('Sign in from the library menu to share a playlist');
                 return;
             }
-            if (!confirm(`Publish "${pl.name}" so anyone with the link can open it?\n\nIts tracks are stored in the clear on the instance you linked — everything else in your library stays encrypted.`)) return;
+            if (!confirm(`Publish "${pl.name}" so anyone with the link can open it?
+
+Its tracks become readable by anyone with the link.`)) return;
             Library.setPlaylistPublic(id, true);
-            const url = `${location.origin}${location.pathname}?pl=${encodeURIComponent(Sync.shareToken(identity.pair.pub, id, instance))}`;
+            const url = `${location.origin}${location.pathname}?pl=${encodeURIComponent(sync.shareTokenFor(id))}`;
             copyToClipboard(url);
             if (sync) sync.flush();
         }
@@ -1439,25 +1454,25 @@
             }
         }
 
-        /** `?pl=<pub>.<id>@<host>` opens someone else's public playlist from that instance, read-only. */
+        /** `?pl=<owner>.<id>@<host>` opens someone else's public playlist from that instance, read-only. */
         async function openSharedFromUrl() {
             const token = new URLSearchParams(location.search).get('pl');
             const parsed = token ? Sync.parseShareToken(token) : null;
             if (!parsed) return;
 
             view = 'shared';
-            sharedPlaylist = { loading: true, name: 'Shared playlist', items: [], owner: '', pub: parsed.pub, id: parsed.id };
+            sharedPlaylist = { loading: true, name: 'Shared playlist', items: [], owner: '', owner: parsed.owner, id: parsed.id };
             renderView();
 
             let result = null;
             try {
-                result = await Sync.fetchSharedPlaylist({ instance: parsed.instance, pub: parsed.pub, id: parsed.id });
+                result = await Sync.fetchSharedPlaylist({ instance: parsed.instance, owner: parsed.owner, id: parsed.id });
             } catch (e) {
                 console.warn('[player] shared playlist unavailable:', e);
             }
             sharedPlaylist = result
                 ? Object.assign(result, { loading: false })
-                : { loading: false, failed: true, name: 'Shared playlist', items: [], owner: '', pub: parsed.pub, id: parsed.id };
+                : { loading: false, failed: true, name: 'Shared playlist', items: [], owner: parsed.owner, id: parsed.id };
             if (view === 'shared') renderView();
         }
 
@@ -1515,9 +1530,9 @@
          * this is a copy, not a link, so a later star there needs another run.
          */
         async function importFromInstances() {
-            const instances = InstanceImport.readLinkedInstances();
+            const instances = InstanceImport.readInstances();
             if (!instances.length) {
-                showToast('No linked instances — link one on the Profile page first');
+                showToast('Sign in from the library menu first');
                 return;
             }
             showToast(`Importing from ${instances.length} instance${instances.length === 1 ? '' : 's'}…`);
@@ -1538,12 +1553,12 @@
         }
 
         function renderImportButton() {
-            const count = InstanceImport.readLinkedInstances().length;
+            const count = InstanceImport.readInstances().length;
             const btn = el('importInstancesBtn');
-            btn.innerHTML = `<i class="fas fa-star w-4 mr-2 text-text-muted"></i>Import stars from your instances${count ? ` <span class="text-[10px] text-text-muted">(${count})</span>` : ''}`;
+            btn.innerHTML = `<i class="fas fa-star w-4 mr-2 text-text-muted"></i>Import stars from your instance`;
             btn.title = count
-                ? 'Copy your starred tracks, albums, followed artists, and public playlists from linked instances'
-                : 'Link an instance on the Profile page first';
+                ? 'Copy your starred tracks, albums, followed artists, and public playlists from your instance'
+                : 'Sign in from the library menu first';
         }
 
         function closeLibraryMenu() {

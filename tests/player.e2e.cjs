@@ -55,7 +55,7 @@ function ok(cond, msg) { if (!cond) throw new Error('FAIL: ' + msg); passed++; c
   // The sync tests below talk to a stubbed instance, and one run points at an
   // instance that refuses the connection: that failed request is expected.
   // Everything else must stay silent.
-  const EXPECTED = [/\/api\/auth\/zen\/library\//, /ERR_CONNECTION_REFUSED/, /Failed to load resource/];
+  const EXPECTED = [/\/api\/library\//, /ERR_CONNECTION_REFUSED/, /Failed to load resource/];
   const expected = (text, url) => EXPECTED.some((re) => re.test(url || '') || re.test(text || ''));
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
@@ -179,19 +179,16 @@ function ok(cond, msg) { if (!cond) throw new Error('FAIL: ' + msg); passed++; c
 
   // --- sync status, sharing, and opening a shared link ---------------------
   await page.click('#libraryMenuBtn');
-  ok((await page.textContent('#syncStatus')).includes('Sign in to sync your library'),
-     'with no identity the menu says the library is browser-only');
+  ok((await page.textContent('#syncStatus')).includes('Sign in with your TuneCamp account'),
+     'signed out, the menu says the menu says the library is browser-only');
   await page.click('#libraryMenuBtn');
 
-  // unlock an identity the way profile.html would, then reload into it
-  // and an instance for it to sync with — one that is down for now
-  const LIBRARY_API = '**/sudorecords.test/api/auth/zen/library/**';
+  // a session the sign-in form would have saved, then reload into it —
+  // with an instance that is down for now
+  const LIBRARY_API = '**/sudorecords.test/api/library/**';
   await page.route(LIBRARY_API, (r) => r.abort('connectionrefused'));
-  const alias = await page.evaluate(async () => {
-    const { deriveMasterPair } = await import('./vendor/identity.js');
-    const pair = await deriveMasterPair('alice', 'correct horse battery staple');
-    localStorage.setItem('tunecamp_zen_user', JSON.stringify({ alias: 'alice', pair }));
-    localStorage.setItem('tunecamp_linked_instances', JSON.stringify([{ instanceDomain: 'sudorecords.test', localUsername: 'alice' }]));
+  const alias = await page.evaluate(() => {
+    localStorage.setItem('tunecamp_library_session', JSON.stringify({ instance: 'https://sudorecords.test', username: 'alice', token: 'tok' }));
     return 'alice';
   });
   await page.reload();
@@ -207,9 +204,11 @@ function ok(cond, msg) { if (!cond) throw new Error('FAIL: ' + msg); passed++; c
      'an unreachable instance is reported honestly: ' + syncText.trim().slice(0, 90));
   ok(syncText.includes('saved here'), 'and the listener is told their changes are kept locally');
 
-  // --- importing the stars the listener made on their own instances --------
-  await page.route('**/api/auth/zen/user/*/public', (r) =>
-    r.fulfill({ contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({
+  // --- importing the stars the listener made on their own instance ---------
+  const SNAPSHOT_CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Authorization, Content-Type' };
+  await page.route('**/api/library/me/instance', (r) => r.request().method() === 'OPTIONS'
+    ? r.fulfill({ status: 204, headers: SNAPSHOT_CORS })
+    : r.fulfill({ contentType: 'application/json', headers: SNAPSHOT_CORS, body: JSON.stringify({
       success: true,
       publicProfile: { username: 'alice', artistName: 'Alice' },
       publicLikes: [
@@ -229,12 +228,8 @@ function ok(cond, msg) { if (!cond) throw new Error('FAIL: ' + msg); passed++; c
     }) }));
 
   const beforeImport = Number(await page.textContent('#countFavorites'));
-  await page.evaluate(() => localStorage.setItem('tunecamp_linked_instances', JSON.stringify([
-    { instanceDomain: 'sudorecords.test', localUsername: 'alice' }
-  ])));
   await page.click('#libraryMenuBtn');
-  await page.waitForFunction(() => document.getElementById('importInstancesBtn').textContent.includes('(1)'));
-  ok(true, 'the menu counts the linked instance');
+  ok(!(await page.getAttribute('#importInstancesBtn', 'title')).includes('Sign in'), 'signed in, the import is offered');
   await page.click('#importInstancesBtn');
   await page.waitForFunction((n) => Number(document.getElementById('countFavorites').textContent) > n, beforeImport, { timeout: 15000 });
 
@@ -275,7 +270,7 @@ function ok(cond, msg) { if (!cond) throw new Error('FAIL: ' + msg); passed++; c
     const Import = await import('./components/instance-import.js');
     const Library = await import('./components/library.js');
     const before = { favorites: Library.countFavorites(), albums: Library.countAlbums(), playlists: Library.listPlaylists().length };
-    const summary = await Import.importFrom(Import.readLinkedInstances(), { liveIndex: null });
+    const summary = await Import.importFrom(Import.readInstances(), { liveIndex: null });
     return { before, favorites: Library.countFavorites(), albums: Library.countAlbums(), playlists: Library.listPlaylists().length, added: summary.added, albumsAdded: summary.albumsAdded, already: summary.alreadyThere, albumsAlready: summary.albumsAlreadyThere };
   });
   ok(repeat.favorites === repeat.before.favorites && repeat.added === 0 && repeat.already === 2,
@@ -288,14 +283,14 @@ function ok(cond, msg) { if (!cond) throw new Error('FAIL: ' + msg); passed++; c
 
   // the instance comes back: a stand-in that stores records and serves shared playlists
   await page.unroute(LIBRARY_API);
-  const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'X-Fid-Auth, Content-Type', 'Access-Control-Allow-Methods': 'GET, PUT, OPTIONS' };
+  const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Allow-Methods': 'GET, PUT, OPTIONS' };
   const rows = new Map();
   await page.route(LIBRARY_API, (r) => {
     const req = r.request();
     const json = (status, body) => r.fulfill({ status, contentType: 'application/json', headers: CORS, body: JSON.stringify(body) });
     if (req.method() === 'OPTIONS') return r.fulfill({ status: 204, headers: CORS });
     const u = new URL(req.url());
-    const shared = u.pathname.match(/\/library\/([^/]+)\/shared\/(.+)$/);
+    const shared = u.pathname.match(/\/library\/shared\/([^/]+)\/(.+)$/);
     if (shared) {
       const row = rows.get(`shared/${decodeURIComponent(shared[2])}`);
       return row && !row.del ? json(200, { ...JSON.parse(row.d), at: row.at }) : json(404, {});
@@ -329,9 +324,9 @@ function ok(cond, msg) { if (!cond) throw new Error('FAIL: ' + msg); passed++; c
   const token = await page.evaluate(async () => {
     const Sync = await import('./components/library-sync.js');
     const Library = await import('./components/library.js');
-    const identity = Sync.readIdentity();
+    const session = Sync.readSession();
     const pl = Library.listPlaylists().find((p) => p.name === 'Nightshift');
-    return { token: Sync.shareToken(identity.pair.pub, pl.id, Sync.readInstance()), isPublic: pl.isPublic, name: pl.name };
+    return { token: Sync.shareToken(session.username, pl.id, session.instance), isPublic: pl.isPublic, name: pl.name };
   });
   ok(token.isPublic === true, 'the playlist is marked public in the library');
 
@@ -347,7 +342,7 @@ function ok(cond, msg) { if (!cond) throw new Error('FAIL: ' + msg); passed++; c
       const found = await page.evaluate(async (t) => {
         const Sync = await import('./components/library-sync.js');
         const parsed = Sync.parseShareToken(t);
-        const pl = await Sync.fetchSharedPlaylist({ instance: parsed.instance, pub: parsed.pub, id: parsed.id, timeout: 1500 });
+        const pl = await Sync.fetchSharedPlaylist({ instance: parsed.instance, owner: parsed.owner, id: parsed.id, timeout: 1500 });
         return pl ? pl.name : null;
       }, token.token);
       if (found) return found;

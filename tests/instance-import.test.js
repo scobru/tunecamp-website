@@ -18,28 +18,18 @@ const Import = await import('../components/instance-import.js');
 let passed = 0;
 function ok(cond, msg) { if (!cond) throw new Error('FAIL: ' + msg); passed++; }
 
-const INSTANCE = { domain: 'sudorecords.test', username: 'scobru', baseUrl: 'https://sudorecords.test' };
+const INSTANCE = { domain: 'sudorecords.test', username: 'scobru', baseUrl: 'https://sudorecords.test', token: 'tok' };
+/** The account snapshot needs the library token; anything else there is a 404. */
+const snapshot = (url, headers) => {
+    if (url.endsWith('/api/library/me/instance') && (headers || {}).Authorization === 'Bearer tok') return payload;
+    throw new Error('HTTP 404');
+};
 
-// --- reading the linked instances ----------------------------------------
-store.set('tunecamp_zen_user', JSON.stringify({ alias: 'scobru', pair: { pub: 'p', priv: 's' } }));
-store.set('tunecamp_linked_instances', JSON.stringify([
-    { instanceDomain: 'sudorecords.test', localUsername: 'scobru' },
-    { instanceDomain: 'https://subterra.test/', username: 'Scobru' }
-]));
-store.set('fid_registry', JSON.stringify([
-    { instanceDomain: 'sudorecords.test', localUsername: 'scobru' },   // duplicate of the first
-    { instanceDomain: 'third.test' }                                    // no username: falls back to the alias
-]));
-
-const linked = Import.readLinkedInstances();
-ok(linked.length === 3, 'both stores are read and duplicates dropped, got ' + linked.length);
-ok(linked[0].baseUrl === 'https://sudorecords.test', 'a bare domain becomes an https base url');
-ok(linked[1].domain === 'subterra.test' && linked[1].username === 'Scobru', 'a url-shaped entry is reduced to its host');
-ok(linked[2].username === 'scobru', 'an entry with no username falls back to the identity alias');
-
-store.set('tunecamp_linked_instances', 'not json');
-ok(Import.readLinkedInstances().length === 2, 'a corrupt store does not take the others down');
-store.set('tunecamp_linked_instances', JSON.stringify([{ instanceDomain: 'sudorecords.test', localUsername: 'scobru' }]));
+// --- the signed-in instance -----------------------------------------------
+ok(Import.readInstances().length === 0, 'signed out: nothing to import from');
+store.set('tunecamp_library_session', JSON.stringify({ instance: 'https://sudorecords.test', username: 'scobru', token: 'tok' }));
+const [mine] = Import.readInstances();
+ok(mine.baseUrl === 'https://sudorecords.test' && mine.username === 'scobru' && mine.token === 'tok', 'the session becomes the one instance to import from');
 
 // --- mapping a like to a track or album ----------------------------------
 const trackLike = {
@@ -99,18 +89,18 @@ const PLAYLIST_ROWS = {
     ]
 };
 /** An instance new enough to expose a public playlist's tracks and album detail. */
-const fetchImpl = async (url) => {
+const fetchImpl = async (url, headers) => {
     if (!url.includes('sudorecords.test')) throw new Error('HTTP 502');
     if (url.includes('/api/playlists/')) return PLAYLIST_ROWS;
     if (url.includes('/api/albums/7')) return ALBUM_DETAIL;
-    return payload;
+    return snapshot(url, headers);
 };
 /** An instance that predates the anonymous playlist read: the playlist 404s. */
-const fetchOld = async (url) => {
+const fetchOld = async (url, headers) => {
     if (!url.includes('sudorecords.test')) throw new Error('HTTP 502');
     if (url.includes('/api/playlists/')) throw new Error('HTTP 404');
     if (url.includes('/api/albums/7')) throw new Error('HTTP 404');
-    return payload;
+    return snapshot(url, headers);
 };
 
 Library.clearAll();
@@ -181,6 +171,6 @@ ok(Import.describeImport(first).includes('unreachable'), 'and names the failure'
 ok(Import.describeImport(second).includes('already saved'), 'a repeat run says so');
 ok(Import.describeImport(first).includes('1 playlist imported (2 tracks)'), 'and the playlist is counted');
 ok(Import.describeImport(old).includes('not readable on that instance'), 'an older instance is named as such');
-ok(Import.describeImport({ instances: [] }).includes('No linked instances'), 'nothing linked is stated plainly');
+ok(Import.describeImport({ instances: [] }).includes('Sign in'), 'signed out is stated plainly');
 
 console.log(`ok — ${passed} assertions passed`);
