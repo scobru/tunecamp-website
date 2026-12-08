@@ -8,7 +8,7 @@ The official landing page, global community directory, and browser-based communi
 - **Community Directory (`index.html`)**: Real-time discovery of live, public TuneCamp instances querying the public `/api/community/sites` REST endpoint of directory seeds.
 - **Community Player (`player.html`)**: A client-side audio player that aggregates and plays tracks across all discovered active TuneCamp instances in the network.
 - **Personal Library**: Favourites, playlists, followed artists and recently played, saved in the visitor's own browser — no account, no server, nothing leaves the device. Export and import it as JSON from the player's library menu.
-- **Optional FID Sync**: With a FID identity unlocked on the Profile page, the same library follows the listener across devices through the TuneCamp instance their identity is linked to, encrypted to their own key. Playlists they explicitly publish get a shareable link anyone can open.
+- **Optional Sync**: Signing in from the player's library menu with a username and password on any TuneCamp instance makes the same library follow the listener across devices through that instance. Playlists they explicitly publish get a shareable link anyone can open.
 - **Import from your own instances**: the stars and public playlists on the TuneCamp instances linked to a FID identity can be copied into the player's library in one click.
 - **Responsive & Premium UI**: Designed with customized glassmorphism, responsive Tailwind CSS grid, and smooth interactive elements.
 
@@ -56,29 +56,27 @@ Storage goes through a backend interface (`setBackend`); the only one is
 localStorage. Cross-device sync is a layer on top, not a replacement: local
 stays the source of truth for rendering, and the sync only merges.
 
-### FID sync (`components/library-sync.js`)
+### Account sync (`components/library-sync.js`)
 
-Entirely optional, and inert until a FID identity has been unlocked on the
-Profile page (`tunecamp_zen_user`) and an instance is known: the first one the
-identity is linked to (`tunecamp_linked_instances`), or, on a new device, the one
-that answers `GET /api/auth/zen/library/<pub>/account` among the directory
-instances in `config.js`. It mirrors the library to that instance over plain
-HTTP, through the TuneCamp server's `/api/auth/zen/library/<pub>` routes:
+Entirely optional, and inert until the listener signs in from the player's
+library menu with the instance address, username and password of an account on
+a TuneCamp instance. `POST /api/library/login` returns a token with
+`scope: "library"` that opens only the library routes, never a session; the
+player keeps it with the instance and username in `tunecamp_library_session`.
+It mirrors the library over plain HTTP through `/api/library/me`:
 
 | Bucket | Contents | Visibility |
 | --- | --- | --- |
-| `favorites`, `albums`, `artists`, `playlists` | `{ d: ciphertext, at, del }` | encrypted in the browser (AES-GCM, key derived from the identity key) |
-| `shared` | `{ d: { name, items, owner }, at, del }` | public and in the clear |
+| `favorites`, `albums`, `artists`, `playlists` | `{ d: JSON, at, del }` | private to the account; readable by the instance operator |
+| `shared` | `{ d: { name, items, owner }, at, del }` | public: anyone with the link |
 
-Requests are signed with the identity key (`X-Fid-Auth: <ts>.<sig>` over the
-method, path, timestamp and body hash), and the instance only accepts a key that
-belongs to one of its own active accounts. Only the payload is encrypted —
-timestamps stay readable because the merge needs them, so the instance can see
-how many items an identity holds and when they changed, but not what they are.
-`shared` is the deliberate exception: a playlist the listener publishes,
-republished in the clear so that `player.html?pl=<pub>.<id>@<host>` opens for
-anyone. Unpublishing tombstones it and the link stops resolving. Listening
-history and player preferences are never synced.
+Records are not encrypted: the password reaches the instance at sign-in, so a
+key derived from it would hide nothing from the operator. A published playlist
+opens for anyone at `player.html?pl=<username>.<id>@<host>` (dots in the
+username are percent-encoded); unpublishing tombstones it and the link stops
+resolving. Old FID-era links (`<pub>.<id>@<host>`) still resolve while the
+instance serves `/api/auth/zen/library`. Listening history and player
+preferences are never synced.
 
 The player reads when it opens, when the tab becomes visible again and once a
 minute; writes are debounced. Last write wins by each record's own timestamp.
