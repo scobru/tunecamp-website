@@ -9,7 +9,7 @@ The official landing page, global community directory, and browser-based communi
 - **Community Player (`player.html`)**: A client-side audio player that aggregates and plays tracks across all discovered active TuneCamp instances in the network.
 - **Personal Library**: Favourites, playlists, followed artists and recently played, saved in the visitor's own browser — no account, no server, nothing leaves the device. Export and import it as JSON from the player's library menu.
 - **Optional Sync**: Signing in from the player's library menu with a username and password on any TuneCamp instance makes the same library follow the listener across devices through that instance. Playlists they explicitly publish get a shareable link anyone can open.
-- **Import from your own instances**: the stars and public playlists on the TuneCamp instances linked to a FID identity can be copied into the player's library in one click.
+- **Import from your instance**: once signed in, the stars and public playlists on that TuneCamp instance can be copied into the player's library in one click.
 - **Responsive & Premium UI**: Designed with customized glassmorphism, responsive Tailwind CSS grid, and smooth interactive elements.
 
 ## Getting Started
@@ -74,22 +74,19 @@ Records are not encrypted: the password reaches the instance at sign-in, so a
 key derived from it would hide nothing from the operator. A published playlist
 opens for anyone at `player.html?pl=<username>.<id>@<host>` (dots in the
 username are percent-encoded); unpublishing tombstones it and the link stops
-resolving. Old FID-era links (`<pub>.<id>@<host>`) still resolve while the
-instance serves `/api/auth/zen/library`. Listening history and player
+resolving. Listening history and player
 preferences are never synced.
 
 The player reads when it opens, when the tab becomes visible again and once a
 minute; writes are debounced. Last write wins by each record's own timestamp.
 When the instance is unreachable the library keeps working and the player says
-so rather than pretending to be synced. The profile card (name, bio, avatar) is
-kept in the browser only.
+so rather than pretending to be synced.
 
-### Importing from linked instances (`components/instance-import.js`)
+### Importing from your instance (`components/instance-import.js`)
 
-The Profile page links instances to a FID identity; each instance then exposes
-that account's public activity at `/api/auth/zen/user/<username>/public` — no
-session, wildcard CORS — so the player reads it directly and copies what it
-finds into the local library.
+Once signed in, the player reads the account's activity from
+`GET /api/library/me/instance` with the library token and copies what it finds
+into the local library.
 
 It is a copy, not a link: starring something on an instance later needs another
 run. Runs are idempotent — favourites are keyed by what a track *is*, and an
@@ -126,12 +123,8 @@ node tests/player.e2e.cjs     # the player: library, sharing, shared links
 ```
 
 `library-sync.test.js` stands in for the TuneCamp server with the same contract
-(signed requests, last write wins, tombstones, public shared playlists) and
+(password sign-in, bearer token, last write wins, tombstones, public shared playlists) and
 drives two devices through it, so the sync is proven end to end without any
 network.
 
 Feel free to open issues or PRs to improve discovery, player controls, or visual styles.
-
-## Linking a new FID key from an instance
-
-`profile.html#linkCode=<code>&instance=<host>` is opened by the instance's Profile page ("Link my FID identity"). After signing in with alias and passphrase, the page signs the instance challenge with the new key and binds it to the account; the code is read from the URL fragment, removed from the address bar, and only challenges with a plain username and a 32-hex nonce are ever signed.

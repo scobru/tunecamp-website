@@ -55,7 +55,7 @@ function ok(cond, msg) { if (!cond) throw new Error('FAIL: ' + msg); passed++; c
   // The sync tests below talk to a stubbed instance, and one run points at an
   // instance that refuses the connection: that failed request is expected.
   // Everything else must stay silent.
-  const EXPECTED = [/\/api\/auth\/zen\/library\//, /ERR_CONNECTION_REFUSED/, /Failed to load resource/];
+  const EXPECTED = [/\/api\/library\//, /ERR_CONNECTION_REFUSED/, /Failed to load resource/];
   const expected = (text, url) => EXPECTED.some((re) => re.test(url || '') || re.test(text || ''));
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
@@ -189,7 +189,6 @@ function ok(cond, msg) { if (!cond) throw new Error('FAIL: ' + msg); passed++; c
   await page.route(LIBRARY_API, (r) => r.abort('connectionrefused'));
   const alias = await page.evaluate(() => {
     localStorage.setItem('tunecamp_library_session', JSON.stringify({ instance: 'https://sudorecords.test', username: 'alice', token: 'tok' }));
-    localStorage.setItem('tunecamp_linked_instances', JSON.stringify([{ instanceDomain: 'sudorecords.test', localUsername: 'alice' }]));
     return 'alice';
   });
   await page.reload();
@@ -205,9 +204,11 @@ function ok(cond, msg) { if (!cond) throw new Error('FAIL: ' + msg); passed++; c
      'an unreachable instance is reported honestly: ' + syncText.trim().slice(0, 90));
   ok(syncText.includes('saved here'), 'and the listener is told their changes are kept locally');
 
-  // --- importing the stars the listener made on their own instances --------
-  await page.route('**/api/auth/zen/user/*/public', (r) =>
-    r.fulfill({ contentType: 'application/json', headers: { 'Access-Control-Allow-Origin': '*' }, body: JSON.stringify({
+  // --- importing the stars the listener made on their own instance ---------
+  const SNAPSHOT_CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Authorization, Content-Type' };
+  await page.route('**/api/library/me/instance', (r) => r.request().method() === 'OPTIONS'
+    ? r.fulfill({ status: 204, headers: SNAPSHOT_CORS })
+    : r.fulfill({ contentType: 'application/json', headers: SNAPSHOT_CORS, body: JSON.stringify({
       success: true,
       publicProfile: { username: 'alice', artistName: 'Alice' },
       publicLikes: [
@@ -227,12 +228,8 @@ function ok(cond, msg) { if (!cond) throw new Error('FAIL: ' + msg); passed++; c
     }) }));
 
   const beforeImport = Number(await page.textContent('#countFavorites'));
-  await page.evaluate(() => localStorage.setItem('tunecamp_linked_instances', JSON.stringify([
-    { instanceDomain: 'sudorecords.test', localUsername: 'alice' }
-  ])));
   await page.click('#libraryMenuBtn');
-  await page.waitForFunction(() => document.getElementById('importInstancesBtn').textContent.includes('(1)'));
-  ok(true, 'the menu counts the linked instance');
+  ok(!(await page.getAttribute('#importInstancesBtn', 'title')).includes('Sign in'), 'signed in, the import is offered');
   await page.click('#importInstancesBtn');
   await page.waitForFunction((n) => Number(document.getElementById('countFavorites').textContent) > n, beforeImport, { timeout: 15000 });
 
@@ -273,7 +270,7 @@ function ok(cond, msg) { if (!cond) throw new Error('FAIL: ' + msg); passed++; c
     const Import = await import('./components/instance-import.js');
     const Library = await import('./components/library.js');
     const before = { favorites: Library.countFavorites(), albums: Library.countAlbums(), playlists: Library.listPlaylists().length };
-    const summary = await Import.importFrom(Import.readLinkedInstances(), { liveIndex: null });
+    const summary = await Import.importFrom(Import.readInstances(), { liveIndex: null });
     return { before, favorites: Library.countFavorites(), albums: Library.countAlbums(), playlists: Library.listPlaylists().length, added: summary.added, albumsAdded: summary.albumsAdded, already: summary.alreadyThere, albumsAlready: summary.albumsAlreadyThere };
   });
   ok(repeat.favorites === repeat.before.favorites && repeat.added === 0 && repeat.already === 2,

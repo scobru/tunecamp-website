@@ -138,7 +138,7 @@
                 </button>
                 <div id="libraryMenu" class="hidden absolute right-0 mt-2 w-72 glass-panel rounded-xl p-2 z-50 text-sm">
                     <div id="syncStatus" class="px-3 py-2 mb-1 rounded-lg bg-white/5 text-xs leading-snug"></div>
-                    <button data-act="import-instances" id="importInstancesBtn" class="w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 transition-colors"><i class="fas fa-star w-4 mr-2 text-text-muted"></i>Import stars from your instances</button>
+                    <button data-act="import-instances" id="importInstancesBtn" class="w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 transition-colors"><i class="fas fa-star w-4 mr-2 text-text-muted"></i>Import stars from your instance</button>
                     <button data-act="export" class="w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 transition-colors"><i class="fas fa-download w-4 mr-2 text-text-muted"></i>Export library (.json)</button>
                     <button data-act="import" class="w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 transition-colors"><i class="fas fa-upload w-4 mr-2 text-text-muted"></i>Import library&hellip;</button>
                     <button data-act="clear" class="w-full text-left px-3 py-2 rounded-lg hover:bg-white/10 text-red-300 transition-colors"><i class="fas fa-trash w-4 mr-2"></i>Clear library</button>
@@ -1364,7 +1364,7 @@
         async function maybeAutoImportFromInstances(status) {
             if (!status || !status.connected || autoImportedThisSession) return;
             autoImportedThisSession = true;
-            const instances = InstanceImport.readLinkedInstances();
+            const instances = InstanceImport.readInstances();
             if (!instances.length) return;
             try {
                 await InstanceImport.importFrom(instances, {
@@ -1373,7 +1373,7 @@
                     respectTombstones: true
                 });
             } catch (e) {
-                console.warn('[player] auto-import from linked instances failed:', e);
+                console.warn('[player] auto-import from your instance failed:', e);
             }
         }
 
@@ -1530,9 +1530,9 @@ Its tracks become readable by anyone with the link.`)) return;
          * this is a copy, not a link, so a later star there needs another run.
          */
         async function importFromInstances() {
-            const instances = InstanceImport.readLinkedInstances();
+            const instances = InstanceImport.readInstances();
             if (!instances.length) {
-                showToast('No linked instances — link one on the Profile page first');
+                showToast('Sign in from the library menu first');
                 return;
             }
             showToast(`Importing from ${instances.length} instance${instances.length === 1 ? '' : 's'}…`);
@@ -1553,12 +1553,12 @@ Its tracks become readable by anyone with the link.`)) return;
         }
 
         function renderImportButton() {
-            const count = InstanceImport.readLinkedInstances().length;
+            const count = InstanceImport.readInstances().length;
             const btn = el('importInstancesBtn');
-            btn.innerHTML = `<i class="fas fa-star w-4 mr-2 text-text-muted"></i>Import stars from your instances${count ? ` <span class="text-[10px] text-text-muted">(${count})</span>` : ''}`;
+            btn.innerHTML = `<i class="fas fa-star w-4 mr-2 text-text-muted"></i>Import stars from your instance`;
             btn.title = count
-                ? 'Copy your starred tracks, albums, followed artists, and public playlists from linked instances'
-                : 'Link an instance on the Profile page first';
+                ? 'Copy your starred tracks, albums, followed artists, and public playlists from your instance'
+                : 'Sign in from the library menu first';
         }
 
         function closeLibraryMenu() {

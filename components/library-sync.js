@@ -22,9 +22,6 @@ import * as Library from './library.js';
 
 const PRIVATE_BUCKETS = ['favorites', 'albums', 'artists', 'playlists'];
 const API = '/api/library/';
-/** Old FID-era share links: the owner was a 43-character Ed25519 public key. */
-const LEGACY_API = '/api/auth/zen/library/';
-const KEY_SHAPE = /^[A-Za-z0-9_-]{43}$/;
 const SESSION_KEY = 'tunecamp_library_session';
 /** Coalesces a burst of edits (and swallows the echo of an incoming merge). */
 const PUSH_DEBOUNCE_MS = 400;
@@ -132,9 +129,7 @@ export function parseShareToken(token) {
  * unpublished the playlist.
  */
 export async function fetchSharedPlaylist({ instance, owner, id, timeout = 8000, fetchImpl }) {
-    const o = encodeURIComponent(owner), i = encodeURIComponent(id);
-    // shortcut: FID-era links keep working only while the instance still serves the zen route.
-    const url = KEY_SHAPE.test(owner) ? `${instance}${LEGACY_API}${o}/shared/${i}` : `${instance}${API}shared/${o}/${i}`;
+    const url = `${instance}${API}shared/${encodeURIComponent(owner)}/${encodeURIComponent(id)}`;
     try {
         const res = await (fetchImpl || fetch)(url, {
             signal: AbortSignal.timeout(timeout)

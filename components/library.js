@@ -18,7 +18,7 @@
  *
  * Storage is always local: localStorage, per-browser and anonymous — no
  * account, no server, nothing leaves the device. On top of that, an optional
- * sync layer (components/library-sync.js, driven by a FID identity) mirrors the
+ * sync layer (components/library-sync.js, driven by an instance account) mirrors the
  * same library to the listener's TuneCamp instance over HTTP so it follows them across devices.
  * Local stays the source of truth for rendering; sync only merges.
  *
@@ -168,7 +168,7 @@ const localBackend = {
 
 let backend = localBackend;
 
-/** Phase 2 hook: swap in a synced backend (FID) without touching callers. */
+/** Phase 2 hook: swap in a synced backend without touching callers. */
 export function setBackend(next) {
     backend = next || localBackend;
     state = migrate(backend.load());
