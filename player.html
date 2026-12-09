@@ -1496,7 +1496,7 @@ Its tracks become readable by anyone with the link.`)) return;
                 const open = menu.classList.toggle('hidden');
                 el('libraryMenuBtn').setAttribute('aria-expanded', String(!open));
             });
-            document.addEventListener('click', closeLibraryMenu);
+            document.addEventListener('click', (e) => { if (!e.target.closest('#libraryMenu')) closeLibraryMenu(); });
             el('libraryMenu').addEventListener('click', (e) => {
                 const btn = e.target.closest('[data-act]');
                 if (!btn) return;
