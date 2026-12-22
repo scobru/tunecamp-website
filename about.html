@@ -343,8 +343,6 @@
                         <!-- Connecting SVG lines using absolute positioning -->
                         <svg class="absolute inset-0 w-full h-full pointer-events-none" xmlns="http://www.w3.org/2000/svg">
                             <!-- Lines from center (x: 50%, y: 50%) to outer nodes -->
-                            <!-- Local Files (Top-Left: x:15%, y:15%) -->
-                            <line id="line-peer" x1="50%" y1="50%" x2="15%" y2="15%" stroke="rgba(255,255,255,0.15)" stroke-width="2" stroke-dasharray="6,6" class="transition-all duration-300"></line>
                             <!-- Listeners (Top-Right: x:85%, y:15%) -->
                             <line id="line-listeners" x1="50%" y1="50%" x2="85%" y2="15%" stroke="rgba(255,255,255,0.15)" stroke-width="2" class="transition-all duration-300"></line>
                             <!-- Mobile App (Bottom-Left: x:15%, y:85%) -->
@@ -362,12 +360,6 @@
                         <div id="node-instance" class="absolute z-10 w-24 h-24 rounded-full bg-gradient-to-br from-primary to-purple-600 border border-primary/40 flex flex-col items-center justify-center shadow-[0_0_30px_oklch(65%_0.28_290_/_0.3)] cursor-pointer transition-all duration-300 hover:scale-105" onclick="selectNode('instance')">
                             <div class="text-3xl text-white mb-1"><i class="fas fa-server"></i></div>
                             <span class="text-[10px] font-bold uppercase tracking-wider text-white text-center leading-none">Instance</span>
-                        </div>
-
-                        <!-- Outer Node 1: TuneCamp Peer (Top Left) -->
-                        <div id="node-peer" class="absolute top-[5%] left-[5%] z-10 w-20 h-20 rounded-2xl bg-bg-surface border border-white/10 flex flex-col items-center justify-center cursor-pointer transition-all duration-300 hover:border-primary/40" onclick="selectNode('peer')">
-                            <div class="text-2xl text-text-muted mb-1 transition-colors"><i class="fas fa-folder-open"></i></div>
-                            <span class="text-[9px] font-semibold text-text-muted text-center leading-none px-1">File Peer</span>
                         </div>
 
                         <!-- Outer Node 2: Listeners / Web Player (Top Right) -->
@@ -407,15 +399,11 @@
                             <!-- Instance C (Bottom-Center: 50%, 75%) -->
                             <line id="line-net-hub-c" x1="50%" y1="50%" x2="50%" y2="75%" stroke="rgba(255,255,255,0.15)" stroke-width="2" class="transition-all duration-300"></line>
 
-                            <!-- Instance-to-instance federation mesh (gossip discovery + cross-instance peer search) -->
+                            <!-- Instance-to-instance federation mesh (gossip discovery + catalog exchange) -->
                             <line id="line-net-fed-ab" x1="25%" y1="25%" x2="75%" y2="25%" stroke="rgba(129,140,248,0.28)" stroke-width="1.5" stroke-dasharray="3,4" class="transition-all duration-300"></line>
                             <line id="line-net-fed-bc" x1="75%" y1="25%" x2="50%" y2="75%" stroke="rgba(129,140,248,0.28)" stroke-width="1.5" stroke-dasharray="3,4" class="transition-all duration-300"></line>
                             <line id="line-net-fed-ac" x1="25%" y1="25%" x2="50%" y2="75%" stroke="rgba(129,140,248,0.28)" stroke-width="1.5" stroke-dasharray="3,4" class="transition-all duration-300"></line>
 
-                            <!-- Peer A to Instance A (x: 10%, y: 15% to x: 25%, y: 25%) -->
-                            <line id="line-net-peer-a" x1="10%" y1="15%" x2="25%" y2="25%" stroke="rgba(255,255,255,0.15)" stroke-width="1.5" stroke-dasharray="4,4" class="transition-all duration-300"></line>
-                            <!-- Peer C to Instance C (x: 35%, y: 88% to x: 50%, y: 75%) -->
-                            <line id="line-net-peer-c" x1="35%" y1="88%" x2="50%" y2="75%" stroke="rgba(255,255,255,0.15)" stroke-width="1.5" stroke-dasharray="4,4" class="transition-all duration-300"></line>
 
                             <!-- Listener/Player (Right-Center: 82%, 60%) to Instances (Audio streams directly) -->
                             <line id="line-net-stream-a" x1="82%" y1="60%" x2="25%" y2="25%" stroke="rgba(255,255,255,0.15)" stroke-width="2" stroke-dasharray="5,5" class="transition-all duration-300"></line>
@@ -437,11 +425,6 @@
                             <div class="text-xl text-text-muted mb-0.5"><i class="fas fa-server"></i></div>
                             <span class="text-[8px] font-semibold text-text-muted text-center leading-tight">Instance A</span>
                         </div>
-                        <!-- Mini Peer A (Far Top Left) -->
-                        <div id="node-net-peer-a" class="absolute top-[10%] left-[2%] z-10 w-12 h-12 rounded-lg bg-bg-surface-alt border border-white/5 flex flex-col items-center justify-center cursor-pointer transition-all duration-300 hover:border-amber-400/40" onclick="selectNetNode('peer_a')">
-                            <div class="text-sm text-text-muted"><i class="fas fa-folder-open"></i></div>
-                            <span class="text-[7px] font-semibold text-text-muted text-center mt-0.5">Peer A</span>
-                        </div>
 
                         <!-- Instance B (Top Right) -->
                         <div id="node-net-inst-b" class="absolute top-[20%] right-[20%] z-10 w-16 h-16 rounded-xl bg-bg-surface border border-white/10 flex flex-col items-center justify-center cursor-pointer transition-all duration-300 hover:border-primary/40" onclick="selectNetNode('inst_b')">
@@ -453,11 +436,6 @@
                         <div id="node-net-inst-c" class="absolute bottom-[20%] left-[42%] z-10 w-16 h-16 rounded-xl bg-bg-surface border border-white/10 flex flex-col items-center justify-center cursor-pointer transition-all duration-300 hover:border-primary/40" onclick="selectNetNode('inst_c')">
                             <div class="text-xl text-text-muted mb-0.5"><i class="fas fa-server"></i></div>
                             <span class="text-[8px] font-semibold text-text-muted text-center leading-tight">Instance C</span>
-                        </div>
-                        <!-- Mini Peer C (Far Bottom Left) -->
-                        <div id="node-net-peer-c" class="absolute bottom-[8%] left-[30%] z-10 w-12 h-12 rounded-lg bg-bg-surface-alt border border-white/5 flex flex-col items-center justify-center cursor-pointer transition-all duration-300 hover:border-amber-400/40" onclick="selectNetNode('peer_c')">
-                            <div class="text-sm text-text-muted"><i class="fas fa-folder-open"></i></div>
-                            <span class="text-[7px] font-semibold text-text-muted text-center mt-0.5">Peer C</span>
                         </div>
 
                         <!-- Global Player / listener (Right Center) -->
@@ -482,14 +460,6 @@
                 iconColor: "text-primary",
                 desc: "The instance is the heart of your TuneCamp node. It is a standalone web server that hosts your music, manages the local database, generates waveforms, supports direct sales via Stripe, and communicates with other services in the network. You own and control it 100%.",
                 color: "oklch(65% 0.28 290)"
-            },
-            peer: {
-                title: "TuneCamp Peer (Local Files)",
-                tag: "Reverse WebSocket Tunnel",
-                icon: "fa-folder-open",
-                iconColor: "text-amber-400",
-                desc: "A lightweight desktop client or terminal daemon that scans your local folders and makes them available to your cloud instance in real-time. It uses secure reverse WebSocket tunnels: music is streamed to the instance on-demand without you having to open ports or configure public static IPs.",
-                color: "#fbbf24"
             },
             listeners: {
                 title: "Listeners & Fans (Web Player)",
@@ -539,7 +509,7 @@
                 tag: "Sovereign Servers",
                 icon: "fa-server",
                 iconColor: "text-indigo-400",
-                desc: "Each artist or label runs their own independent TuneCamp server. Instances also federate directly with each other — gossip discovery plus cross-instance peer-track search — so a query on one instance can surface and stream shared tracks hosted on another (single hop).",
+                desc: "Each artist or label runs their own independent TuneCamp server. Instances also federate directly with each other — discovering one another and exchanging public catalogs — so a search on one instance can surface and stream public tracks hosted on another.",
                 color: "#818cf8"
             },
             inst_b: {
@@ -547,7 +517,7 @@
                 tag: "Sovereign Servers",
                 icon: "fa-server",
                 iconColor: "text-violet-400",
-                desc: "Each artist or label runs their own independent TuneCamp server. Instances also federate directly with each other — gossip discovery plus cross-instance peer-track search — so a query on one instance can surface and stream shared tracks hosted on another (single hop).",
+                desc: "Each artist or label runs their own independent TuneCamp server. Instances also federate directly with each other — discovering one another and exchanging public catalogs — so a search on one instance can surface and stream public tracks hosted on another.",
                 color: "oklch(75% 0.22 290)"
             },
             inst_c: {
@@ -555,24 +525,8 @@
                 tag: "Sovereign Servers",
                 icon: "fa-server",
                 iconColor: "text-fuchsia-400",
-                desc: "Each artist or label runs their own independent TuneCamp server. Instances also federate directly with each other — gossip discovery plus cross-instance peer-track search — so a query on one instance can surface and stream shared tracks hosted on another (single hop).",
+                desc: "Each artist or label runs their own independent TuneCamp server. Instances also federate directly with each other — discovering one another and exchanging public catalogs — so a search on one instance can surface and stream public tracks hosted on another.",
                 color: "#e879f9"
-            },
-            peer_a: {
-                title: "TuneCamp Peer A (Local Sources)",
-                tag: "Direct File Sharing",
-                icon: "fa-folder-open",
-                iconColor: "text-amber-400",
-                desc: "Artists upload and share music directly from their local recording directories. The Peer daemon tunnels files to their cloud instance, which in turn shares the public metadata with the global explorer page.",
-                color: "#fbbf24"
-            },
-            peer_c: {
-                title: "TuneCamp Peer C (Local Sources)",
-                tag: "Direct File Sharing",
-                icon: "fa-folder-open",
-                iconColor: "text-pink-400",
-                desc: "Artists upload and share music directly from their local recording directories. The Peer daemon tunnels files to their cloud instance, which in turn shares the public metadata with the global explorer page.",
-                color: "#f472b6"
             },
             player: {
                 title: "Global Listener (Direct Streaming)",
@@ -661,17 +615,10 @@
                 if (k === key) {
                     lineEl.setAttribute('stroke', data.color);
                     lineEl.setAttribute('stroke-width', '3');
-                    if (k === 'peer') {
-                        lineEl.classList.add('animate-dash-flow');
-                    } else {
-                        lineEl.style.strokeDasharray = 'none';
-                    }
+                    lineEl.style.strokeDasharray = 'none';
                 } else {
                     lineEl.setAttribute('stroke', 'rgba(255,255,255,0.15)');
                     lineEl.setAttribute('stroke-width', '2');
-                    if (k === 'peer') {
-                        lineEl.setAttribute('stroke-dasharray', '6,6');
-                    }
                 }
             });
 
@@ -683,7 +630,6 @@
                 glowPulse.style.backgroundColor = `${data.color}20`;
                 // Calculate position relative to center
                 const positions = {
-                    peer: { top: '15%', left: '15%' },
                     listeners: { top: '15%', left: '85%' },
                     mobile: { top: '85%', left: '15%' },
                     fediverse: { top: '85%', left: '85%' },
@@ -757,7 +703,6 @@
             // 3. Highlight SVG connection lines
             const allLines = [
                 'net-hub-a', 'net-hub-b', 'net-hub-c',
-                'net-peer-a', 'net-peer-c',
                 'net-stream-a', 'net-stream-b', 'net-stream-c'
             ];
 
@@ -770,9 +715,7 @@
                 lineEl.setAttribute('stroke-width', '2');
                 lineEl.classList.remove('animate-dash-flow');
 
-                if (l === 'net-peer-a' || l === 'net-peer-c') {
-                    lineEl.setAttribute('stroke-dasharray', '4,4');
-                } else if (l.startsWith('net-stream-')) {
+                if (l.startsWith('net-stream-')) {
                     lineEl.setAttribute('stroke-dasharray', '5,5');
                 } else {
                     lineEl.removeAttribute('stroke-dasharray');
@@ -784,16 +727,10 @@
 
                 if (key === 'hub' && l.startsWith('net-hub-')) {
                     shouldHighlight = true;
-                } else if (key === 'inst_a' && (l === 'net-hub-a' || l === 'net-peer-a')) {
+                } else if (key === 'inst_a' && l === 'net-hub-a') {
                     shouldHighlight = true;
-                } else if (key === 'inst_c' && (l === 'net-hub-c' || l === 'net-peer-c')) {
+                } else if (key === 'inst_c' && l === 'net-hub-c') {
                     shouldHighlight = true;
-                } else if (key === 'peer_a' && l === 'net-peer-a') {
-                    shouldHighlight = true;
-                    isFlow = true;
-                } else if (key === 'peer_c' && l === 'net-peer-c') {
-                    shouldHighlight = true;
-                    isFlow = true;
                 } else if (key === 'player' && l.startsWith('net-stream-')) {
                     shouldHighlight = true;
                     isFlow = true;
@@ -820,8 +757,6 @@
                     inst_a: { top: '20%', left: '20%' },
                     inst_b: { top: '20%', left: '80%' },
                     inst_c: { top: '80%', left: '50%' },
-                    peer_a: { top: '10%', left: '2%' },
-                    peer_c: { top: '8%', left: '30%' },
                     player: { top: '50%', left: '85%' }
                 };
                 const pos = positions[key];
@@ -904,7 +839,7 @@
 
         // Touch support and hover bindings
         document.addEventListener('DOMContentLoaded', () => {
-            const keys = ['instance', 'peer', 'listeners', 'mobile', 'fediverse', 'gossip'];
+            const keys = ['instance', 'listeners', 'mobile', 'fediverse', 'gossip'];
             keys.forEach(k => {
                 const el = document.getElementById(`node-${k}`);
                 if (el) {
@@ -912,7 +847,7 @@
                 }
             });
 
-            const netKeys = ['hub', 'inst_a', 'inst_b', 'inst_c', 'peer_a', 'peer_c', 'player'];
+            const netKeys = ['hub', 'inst_a', 'inst_b', 'inst_c', 'player'];
             netKeys.forEach(k => {
                 const el = document.getElementById(`node-net-${k.replace('_', '-')}`);
                 if (el) {
