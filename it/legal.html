@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tunecamp — Note legali</title>
+    <link rel="icon" type="image/svg+xml" href="../tunecamp.svg" />
+    <meta name="description"
+        content="Note legali del sito del progetto Tunecamp: licenza, responsabilità delle istanze indipendenti e informativa sulla privacy." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://www.tunecamp.org/it/legal.html" />
+    <meta property="og:title" content="Tunecamp — Note legali" />
+    <meta property="og:description" content="Note legali del sito del progetto Tunecamp: licenza, responsabilità delle istanze indipendenti e informativa sulla privacy." />
+    <meta property="og:image" content="https://www.tunecamp.org/tunecamp.jpg" />
+    <link rel="stylesheet" href="../fonts/fonts.css" />
+    <link rel="stylesheet" href="../vendor/fontawesome/css/all.min.css" />
+    <script src="../vendor/tailwind.js"></script>
+    <link rel="stylesheet" href="../styles.css" />
+    <script src="../theme.js"></script>
+    <style type="text/tailwindcss">
+        @theme {
+        --color-primary: oklch(65% 0.28 290);
+        --color-primary-hover: oklch(75% 0.22 290);
+        --color-bg-base: oklch(10% 0.01 280);
+        --color-bg-surface: oklch(14% 0.01 280);
+        --color-bg-surface-alt: oklch(18% 0.02 280);
+        --color-text-base: oklch(98% 0.005 280);
+        --color-text-muted: oklch(80% 0.02 280);
+        --font-sans: "Inter", sans-serif;
+        --font-display: "Space Grotesk", sans-serif;
+      }
+      body {
+        @apply bg-bg-base text-text-base font-sans antialiased selection:bg-primary/30 overflow-x-hidden;
+      }
+      .legal-card {
+        @apply bg-white/5 border border-white/10 rounded-2xl p-8;
+      }
+      .legal-card h2 {
+        @apply font-display font-bold text-xl mb-4 flex items-center gap-3;
+      }
+      .legal-card p, .legal-card li {
+        @apply text-text-muted leading-relaxed;
+      }
+      .legal-card p + p {
+        @apply mt-3;
+      }
+      .legal-card ul {
+        @apply list-disc pl-5 mt-3 space-y-2;
+      }
+      .legal-card a {
+        @apply text-primary hover:text-primary-hover transition-colors;
+      }
+    </style>
+    <script src="../components/tc-header.js"></script>
+</head>
+
+<body class="min-h-screen flex flex-col relative">
+    <!-- Top Nav -->
+    <tc-header active="legal"></tc-header>
+
+    <main class="flex-1 pt-28 pb-20 px-6">
+        <div class="max-w-3xl mx-auto space-y-8">
+            <header class="text-center mb-12">
+                <h1 class="font-display font-extrabold text-4xl sm:text-5xl mb-4">Note legali</h1>
+                <p class="text-text-muted text-lg">Di cosa è — e non è — responsabile Tunecamp.</p>
+            </header>
+
+            <section class="legal-card">
+                <h2><i class="fas fa-diagram-project text-primary"></i>Il progetto e le istanze</h2>
+                <p>
+                    Tunecamp è un <strong class="text-white">software open-source</strong>, non un servizio. Ogni server
+                    Tunecamp ("istanza") raggiungibile sulla rete — incluse quelle elencate e mostrate in anteprima su
+                    questo sito — è installato e gestito <strong class="text-white">in modo indipendente</strong> dal
+                    proprio operatore, sulla propria infrastruttura.
+                </p>
+                <p>
+                    Il progetto Tunecamp e i suoi contributori non ospitano, caricano, vendono, moderano né controllano
+                    alcuna musica o altro contenuto presente su tali istanze, e non sono parte di alcun acquisto
+                    effettuato su di esse. Ogni operatore è l'unico responsabile dei contenuti ospitati, delle vendite
+                    concluse, dei propri termini di servizio e delle proprie pratiche in materia di privacy.
+                </p>
+                <p>
+                    Se ritieni che un contenuto su un'istanza violi i tuoi diritti, contatta direttamente l'operatore di
+                    quell'istanza — ogni istanza include una funzione di segnalazione integrata e una pagina di contatti
+                    legali (<code class="text-white/80">/terms</code> sull'istanza).
+                </p>
+            </section>
+
+            <section class="legal-card">
+                <h2><i class="fas fa-scale-balanced text-primary"></i>Licenza del software</h2>
+                <p>
+                    Il software Tunecamp è rilasciato sotto
+                    <a href="https://github.com/scobru/tunecamp/blob/main/LICENSE" target="_blank" rel="noopener">Licenza
+                        MIT</a>. Viene fornito <strong class="text-white">"così com'è", senza garanzie di alcun
+                        tipo</strong>, esplicite o implicite. In nessun caso gli autori o i titolari del copyright
+                    saranno responsabili per reclami, danni o altre responsabilità derivanti dal software o dal suo
+                    utilizzo.
+                </p>
+                <p>
+                    Gestire un'istanza pubblica può comportare obblighi legali nella tua giurisdizione (responsabilità
+                    di hosting, tutela dei consumatori, protezione dei dati, adempimenti fiscali). Conoscere e
+                    rispettare tali obblighi è responsabilità dell'operatore.
+                </p>
+            </section>
+
+            <section class="legal-card">
+                <h2><i class="fas fa-shield-halved text-primary"></i>Privacy su questo sito</h2>
+                <p>Questo è un sito informativo statico che rispetta la tua visita:</p>
+                <ul>
+                    <li><strong class="text-white">Nessun cookie, nessuna analytics, nessun tracker.</strong> La tua
+                        preferenza di tema viene salvata localmente nel browser (<code class="text-white/80">localStorage</code>)
+                        e non lo lascia mai.</li>
+                    <li><strong class="text-white">Font e script sono self-hosted.</strong> Durante il caricamento del
+                        sito non viene effettuata alcuna richiesta a Google Fonts o ad altre CDN di terze parti.</li>
+                    <li><strong class="text-white">Le anteprime live contattano direttamente le istanze.</strong> La
+                        pagina Esplora e il Player recuperano cataloghi e attività pubbliche da istanze Tunecamp
+                        indipendenti: durante il caricamento, il tuo browser invia una normale richiesta HTTP (incluso
+                        il tuo indirizzo IP) a quei server di terze parti, ciascuno regolato dall'informativa sulla
+                        privacy del rispettivo operatore.</li>
+                </ul>
+                <p>
+                    Poiché questo sito non raccoglie alcun dato personale, non è richiesta alcuna ulteriore informativa
+                    GDPR per la sua navigazione. Per qualsiasi altra esigenza, contattaci tramite
+                    <a href="https://github.com/scobru/tunecamp" target="_blank" rel="noopener">GitHub</a>.
+                </p>
+            </section>
+
+            <section class="legal-card">
+                <h2><i class="fas fa-link text-primary"></i>Link esterni e marchi</h2>
+                <p>
+                    I link a istanze, documentazione e canali della community puntano a risorse gestite da terze parti;
+                    il progetto non è responsabile dei loro contenuti. Nomi e loghi di servizi di terze parti menzionati
+                    su questo sito appartengono ai rispettivi proprietari.
+                </p>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/10 py-10 px-6 bg-bg-surface-alt/30">
+        <div class="max-w-6xl mx-auto flex flex-col items-center">
+            <nav class="flex gap-8 mb-6 flex-wrap justify-center">
+                <a href="https://scobru.github.io/tunecamp/it/" target="_blank" class="text-text-muted hover:text-white transition-colors text-sm"><i class="fas fa-book mr-2"></i>Documentazione</a>
+                <a href="https://github.com/scobru/tunecamp" class="text-text-muted hover:text-white transition-colors text-sm"><i class="fab fa-github mr-2"></i>GitHub</a>
+                <a href="https://web.telegram.org/a/#-1004480953180" class="text-text-muted hover:text-white transition-colors text-sm" target="_blank"><i class="fab fa-telegram mr-2"></i>Telegram</a>
+                <a href="https://buymeacoffee.com/scobru" class="text-text-muted hover:text-white transition-colors text-sm"><i class="fas fa-mug-hot mr-2"></i>Supporta</a>
+                <a href="legal.html" class="text-white text-sm"><i class="fas fa-scale-balanced mr-2"></i>Note legali</a>
+            </nav>
+            <p class="text-sm text-text-muted">Tunecamp è rilasciato sotto licenza MIT. Fatto con ❤️ per la musica indipendente.</p>
+        </div>
+    </footer>
+</body>
+
+</html>

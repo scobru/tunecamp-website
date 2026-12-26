@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Manifesto — Tunecamp</title>
+    <link rel="icon" type="image/svg+xml" href="../tunecamp.svg" />
+    <meta name="description" content="Perché abbiamo creato Tunecamp. La musica appartiene ai musicisti, non alle piattaforme." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://www.tunecamp.org/it/manifesto.html" />
+    <meta property="og:title" content="Manifesto — Tunecamp" />
+    <meta property="og:description" content="La musica appartiene ai musicisti, non alle piattaforme." />
+    <meta property="og:image" content="https://www.tunecamp.org/tunecamp.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://www.tunecamp.org/tunecamp.jpg" />
+    <link rel="stylesheet" href="../fonts/fonts.css" />
+    <link rel="stylesheet" href="../vendor/fontawesome/css/all.min.css" />
+    <script src="../vendor/tailwind.js"></script>
+    <link rel="stylesheet" href="../styles.css" />
+    <script src="../theme.js"></script>
+    <style type="text/tailwindcss">
+        @theme {
+            --color-primary: oklch(65% 0.28 290);
+            --color-bg-base: oklch(10% 0.01 280);
+            --color-text-base: oklch(98% 0.005 280);
+            --color-text-muted: oklch(80% 0.02 280);
+            --font-sans: "Inter", sans-serif;
+            --font-display: "Space Grotesk", sans-serif;
+        }
+        body {
+            @apply bg-bg-base text-text-base font-sans antialiased selection:bg-primary/30;
+        }
+        .manifesto-p {
+            @apply text-lg md:text-xl leading-relaxed text-white/80 font-light;
+        }
+        .manifesto-p strong {
+            @apply text-white font-semibold;
+        }
+        .divider {
+            @apply w-12 h-px bg-primary/60 my-10;
+        }
+    </style>
+    <style>
+        @keyframes grain {
+            0%, 100% { transform: translate(0,0); }
+            10% { transform: translate(-2%,-3%); }
+            20% { transform: translate(3%,2%); }
+            30% { transform: translate(-1%,4%); }
+            40% { transform: translate(4%,-1%); }
+            50% { transform: translate(-3%,3%); }
+            60% { transform: translate(2%,-4%); }
+            70% { transform: translate(-4%,1%); }
+            80% { transform: translate(3%,3%); }
+            90% { transform: translate(-2%,-2%); }
+        }
+        .noise::after {
+            content: '';
+            position: fixed;
+            inset: -50%;
+            width: 200%;
+            height: 200%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            opacity: 0.03;
+            pointer-events: none;
+            animation: grain 0.8s steps(1) infinite;
+            z-index: 0;
+        }
+        .pull-quote {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 800;
+            font-size: clamp(1.8rem, 5vw, 3rem);
+            line-height: 1.15;
+            color: #fff;
+            letter-spacing: -0.02em;
+        }
+        .pull-quote em {
+            font-style: normal;
+            background: linear-gradient(90deg, oklch(65% 0.28 290), oklch(75% 0.22 290));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .section-label {
+            font-size: 0.7rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: oklch(65% 0.28 290 / 0.7);
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+    <script src="../components/tc-header.js"></script>
+</head>
+<body class="min-h-screen flex flex-col noise">
+
+    <!-- Nav -->
+    <tc-header active="manifesto"></tc-header>
+
+    <!-- Hero -->
+    <header class="relative overflow-hidden border-b border-white/5">
+        <div class="absolute inset-0 bg-gradient-to-br from-primary/15 via-transparent to-transparent pointer-events-none"></div>
+        <div class="max-w-4xl mx-auto px-6 pt-24 pb-20 relative z-10">
+            <p class="section-label mb-6">Manifesto</p>
+            <h1 class="pull-quote mb-8">
+                La musica non appartiene<br/>alle <em>piattaforme.</em><br/>Appartiene<br/>a chi la fa.
+            </h1>
+            <p class="text-text-muted text-sm mt-10 font-mono">Tunecamp · 2024</p>
+        </div>
+    </header>
+
+    <!-- Body -->
+    <main class="max-w-2xl mx-auto px-6 py-20 flex-1 relative z-10">
+
+        <!-- I -->
+        <section class="mb-16">
+            <p class="section-label mb-6">I — Il problema</p>
+            <p class="manifesto-p mb-6">
+                Lungo la strada, l&rsquo;industria musicale si è rassegnata a un nuovo accordo:
+                gli artisti consegnano il proprio catalogo, i propri metadati, l&rsquo;attenzione del proprio pubblico —
+                e in cambio ricevono frazioni di centesimo per ogni ascolto, versate una volta al mese,
+                attraverso una dashboard che non controllano, su una piattaforma che può cambiare le regole
+                in qualsiasi momento e lo fa di continuo.
+            </p>
+            <p class="manifesto-p mb-6">
+                Le piattaforme non sono malvagie. Hanno risolto un problema reale — la distribuzione su larga scala —
+                e lo hanno risolto bene. <strong>Ma si sono tenute il rapporto con il pubblico.</strong>
+                Chi ascolta si abbona alla piattaforma. L&rsquo;artista riceve una percentuale di ciò che resta.
+                Non esiste più una linea diretta tra chi ha creato la musica e chi la ama.
+            </p>
+            <p class="manifesto-p">
+                Quella linea mancante non è un incidente tecnico. È un modello di business.
+            </p>
+        </section>
+
+        <div class="divider"></div>
+
+        <!-- Pull -->
+        <blockquote class="my-16">
+            <p class="pull-quote">
+                &ldquo;Chi ti ascolta dovrebbe conoscere<br/>il tuo nome, non quello del tuo<br/><em>distributore.</em>&rdquo;
+            </p>
+        </blockquote>
+
+        <div class="divider"></div>
+
+        <!-- II -->
+        <section class="mb-16">
+            <p class="section-label mb-6">II — In cosa crediamo</p>
+            <p class="manifesto-p mb-6">
+                Crediamo che un musicista con un server e un dominio debba poter essere scoperto tanto facilmente
+                quanto uno sotto contratto con una major. Non in teoria — nei fatti, nella pratica,
+                sulla stessa rete, con gli stessi strumenti.
+            </p>
+            <p class="manifesto-p mb-6">
+                Crediamo che <strong>il self-hosting non sia roba per nerd.</strong>
+                È per chiunque voglia possedere il rapporto con il proprio pubblico.
+                Il protocollo email ha dimostrato che un livello di comunicazione decentralizzato può raggiungere
+                miliardi di persone senza che nessuno possieda la rubrica.
+                La musica non ha un equivalente. Noi pensiamo che dovrebbe averlo.
+            </p>
+            <p class="manifesto-p">
+                Crediamo che il modello giusto non sia l&rsquo;abbonamento, non siano le royalty per stream,
+                non sia il posizionamento algoritmico. Il modello giusto è quello che sceglie l&rsquo;artista —
+                gratuito, paga quanto vuoi, prezzo fisso, accesso tramite token, qualsiasi cosa funzioni.
+                <strong>L&rsquo;infrastruttura non dovrebbe avere opinioni su questo.</strong>
+            </p>
+        </section>
+
+        <div class="divider"></div>
+
+        <!-- III -->
+        <section class="mb-16">
+            <p class="section-label mb-6">III — Come funziona</p>
+            <p class="manifesto-p mb-6">
+                Tunecamp è un software che fai girare su hardware sotto il tuo controllo.
+                Parla protocolli standard — Subsonic per i client mobile, ActivityPub per il Fediverso,
+                HTTP per tutto il resto. Non invia dati a casa madre. Non trasforma i dati di chi ti ascolta
+                in un prodotto da rivendere a terzi.
+            </p>
+            <p class="manifesto-p mb-6">
+                Le istanze si trovano tra loro tramite gossip HTTP — nessun registro centrale,
+                nessuna azienda in mezzo. Quando avvii un server Tunecamp, entri a far parte di una
+                rete di nodi indipendenti. Il catalogo è tuo. Chi ti ascolta si connette
+                direttamente a te. Se spegni il server, la tua musica va offline —
+                <strong>non finisce nell&rsquo;archivio di qualcun altro.</strong>
+            </p>
+            <p class="manifesto-p">
+                Quell&rsquo;ultima frase può sembrare uno svantaggio. Non lo è. Significa che
+                nessun altro può monetizzare il tuo catalogo a tua insaputa,
+                oscurare le tue uscite per questioni di licenza o inserire pubblicità sopra
+                la tua musica mentre tu non ricevi nulla.
+            </p>
+        </section>
+
+        <div class="divider"></div>
+
+        <!-- Pull -->
+        <blockquote class="my-16">
+            <p class="pull-quote">
+                &ldquo;Se spegni il server,<br/>la tua musica va offline.<br/>Non nell&rsquo;<em>archivio</em><br/>di qualcun altro.&rdquo;
+            </p>
+        </blockquote>
+
+        <div class="divider"></div>
+
+        <!-- IV -->
+        <section class="mb-16">
+            <p class="section-label mb-6">IV — Cosa non è</p>
+            <p class="manifesto-p mb-6">
+                Non è una trovata Web3. Non ti serve un wallet per ascoltare musica.
+                Gli smart contract sono uno strumento opzionale per gli artisti che desiderano meccaniche di proprietà on-chain —
+                non una condizione per partecipare.
+            </p>
+            <p class="manifesto-p mb-6">
+                Non è uno strumento di pirateria. Ogni istanza Tunecamp è gestita dall&rsquo;artista o da
+                qualcuno di cui si fida. La musica è lì perché il suo proprietario ha deciso di mettercela.
+            </p>
+            <p class="manifesto-p">
+                Non è contro il commercio. Gli artisti devono poter guadagnare.
+                Tunecamp supporta Stripe, pagamenti diretti e criptovalute —
+                perché pensiamo che gli artisti debbano poter vendere senza che una piattaforma
+                trattenga una percentuale di una percentuale di una frazione.
+            </p>
+        </section>
+
+        <div class="divider"></div>
+
+        <!-- Pull -->
+        <blockquote class="my-16">
+            <p class="pull-quote">
+                &ldquo;Non possiedi la tua<br/>collezione musicale.<br/>Possiedi una <em>licenza</em><br/>per accedervi.&rdquo;
+            </p>
+        </blockquote>
+
+        <div class="divider"></div>
+
+        <!-- V -->
+        <section class="mb-16">
+            <p class="section-label mb-6">V — Il problema dell&rsquo;archivio</p>
+            <p class="manifesto-p mb-6">
+                Ecco una domanda che nessuno si fa finché non è troppo tardi:
+                <strong>dove finisce la musica quando la piattaforma muore?</strong>
+            </p>
+            <p class="manifesto-p mb-6">
+                Non possiedi la musica presente sul tuo servizio di streaming. Possiedi una licenza
+                per accedervi — revocabile, legata a un abbonamento, regolata da
+                accordi tra etichette e piattaforme di cui non fai parte
+                e che non puoi leggere. Quando quegli accordi scadono, la musica scompare.
+                Non dal mondo, si spera. Ma dalle tue orecchie, all&rsquo;istante.
+            </p>
+            <p class="manifesto-p mb-6">
+                È già successo centinaia di volte. Gli store chiudono.
+                I cataloghi si spostano. Le etichette si ritirano. Gli artisti vengono rimossi per motivi
+                che nessuno spiega mai. Un&rsquo;intera generazione di musica nativa digitale —
+                uscite di netlabel, primi esperimenti su Bandcamp, dischi underground condivisi sui forum —
+                vive oggi in uno stato di silenziosa emergenza, dispersa su server morenti
+                e link abbandonati.
+            </p>
+            <p class="manifesto-p mb-6">
+                Il disco fisico aveva molti difetti come formato.
+                Ma chi lo possedeva <em>lo possedeva davvero</em>. Si poteva ascoltare
+                su qualsiasi giradischi, prestare a un amico, tramandare alla generazione successiva,
+                ritrovare in uno scatolone quarant&rsquo;anni dopo. L&rsquo;MP3 avrebbe dovuto
+                democratizzare tutto questo. Invece abbiamo scambiato il possesso fisico con
+                la <strong>dipendenza dal cloud</strong> — e l&rsquo;abbiamo chiamato progresso.
+            </p>
+            <p class="manifesto-p">
+                Tunecamp non è solo un server di streaming. È un archivio personale.
+                Condividi la tua musica via torrent. Ne fai il backup. Scansiona e conserva
+                file da dischi esterni, da Telegram, da ovunque sopravvivano.
+                La libreria che costruisci sulla tua istanza sopravvive a qualsiasi piattaforma — perché
+                vive su hardware che controlli tu, in un formato che funziona ovunque,
+                copiabile, ridondante, <strong>tuo</strong>.
+                Non perché un&rsquo;azienda ha deciso di tenere accesi i server anche questo mese.
+            </p>
+        </section>
+
+        <div class="divider"></div>
+
+        <!-- VI -->
+        <section class="mb-16">
+            <p class="section-label mb-6">VI — Curare è preservare</p>
+            <p class="manifesto-p mb-6">
+                Ogni persona che gestisce un&rsquo;istanza Tunecamp e la riempie della musica che ama
+                sta facendo qualcosa di più che ordinare una collezione personale.
+                Sta compiendo una scelta curatoriale — questo conta, questo merita di esistere,
+                questo resterà trovabile per la prossima persona che lo cercherà.
+            </p>
+            <p class="manifesto-p mb-6">
+                Una rete federata fatta di queste scelte è, silenziosamente, un archivio distribuito.
+                Nessuna singola istituzione, nessun catalogo centralizzato, nessun accordo necessario
+                tra titolari di diritti che forse non esistono nemmeno più.
+                <strong>Solo persone con dei server e del gusto.</strong>
+            </p>
+            <p class="manifesto-p">
+                Le biblioteche hanno sempre funzionato così. Una copia qui, una lì,
+                nessuna autorità centrale a decidere cosa sopravvive. Internet avrebbe dovuto
+                rendere tutto questo più facile, non più difficile. Da qualche parte nella corsa ai modelli in abbonamento
+                ce ne siamo dimenticati. Tunecamp serve a ricordarcelo.
+            </p>
+        </section>
+
+        <div class="divider"></div>
+
+        <!-- VII -->
+        <section class="mb-16">
+            <p class="section-label mb-6">VII — La scommessa</p>
+            <p class="manifesto-p mb-6">
+                La scommessa è semplice: <strong>la maggior parte degli artisti non ha bisogno di una piattaforma. Ha bisogno di infrastruttura.</strong>
+                Ha bisogno di un server che funzioni, di un player che le persone possano usare e di un modo perché altre istanze
+                trovino la sua musica. Tutto il resto — il pubblico, il legame, i guadagni —
+                può costruirlo da sé, come ha sempre fatto, un ascoltatore alla volta.
+            </p>
+            <p class="manifesto-p mb-6">
+                Internet è stato costruito su questa idea. Il web è una rete di server che nessuno possiede.
+                L&rsquo;email è un protocollo che nessuno controlla. La rete telefonica instrada chiamate tra
+                operatori in concorrenza tra loro. Ci siamo abituati all&rsquo;idea che per la musica fosse diverso —
+                che esistesse un unico posto in cui la musica vive e una sola azienda a decidere
+                cosa viene consigliato e a chi.
+            </p>
+            <p class="manifesto-p">
+                Non pensiamo che sia inevitabile. Pensiamo che sia stato uno stato di cose temporaneo,
+                figlio della difficoltà tecnica di gestire un server nel 2005.
+                <strong>Quella difficoltà non esiste più.</strong>
+                E l&rsquo;assetto che giustificava dovrebbe andarsene con essa.
+            </p>
+        </section>
+
+        <div class="divider"></div>
+
+        <!-- Close -->
+        <section class="mb-20">
+            <p class="manifesto-p mb-6">
+                Avvia la tua istanza. Carica la tua musica. Di&rsquo; a chi ti ascolta dove trovarti.
+                È tutto qui.
+            </p>
+            <p class="manifesto-p">
+                Noi saremo qui, e così ogni altro server sulla rete —
+                <strong>senza che nessuno di noi comandi su nulla.</strong>
+            </p>
+        </section>
+
+        <!-- CTA -->
+        <div class="flex flex-col sm:flex-row gap-4 mt-6">
+            <a href="run.html" class="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-primary to-purple-500 text-white px-6 py-3 rounded-xl font-bold hover:scale-105 transition-all">
+                <i class="fas fa-server"></i> Avvia la tua istanza
+            </a>
+            <a href="../index.html" class="inline-flex items-center justify-center gap-2 bg-white/5 border border-white/10 text-white px-6 py-3 rounded-xl font-semibold hover:bg-white/10 transition-all">
+                <i class="fas fa-headphones"></i> Esplora la rete
+            </a>
+            <a href="https://github.com/scobru/tunecamp" target="_blank" class="inline-flex items-center justify-center gap-2 bg-white/5 border border-white/10 text-white px-6 py-3 rounded-xl font-semibold hover:bg-white/10 transition-all">
+                <i class="fab fa-github"></i> Codice sorgente
+            </a>
+        </div>
+
+    </main>
+
+    <footer class="border-t border-white/10 py-8 mt-auto bg-black/50 relative z-10">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-4">
+            <nav class="flex gap-6 flex-wrap justify-center">
+                <a href="about.html" class="text-text-muted hover:text-white transition-colors text-sm">Panoramica</a>
+                <a href="../index.html" class="text-text-muted hover:text-white transition-colors text-sm">Esplora</a>
+                <a href="run.html" class="text-text-muted hover:text-white transition-colors text-sm">Avvia istanza</a>
+                <a href="usecases.html" class="text-text-muted hover:text-white transition-colors text-sm">Casi d&rsquo;uso</a>
+                <a href="manifesto.html" class="text-white text-sm font-medium">Manifesto</a>
+                <a href="legal.html" class="text-text-muted hover:text-white transition-colors text-sm">Note legali</a>
+                <a href="https://scobru.github.io/tunecamp/it/" target="_blank" class="text-text-muted hover:text-white transition-colors text-sm">Docs</a>
+                <a href="https://github.com/scobru/tunecamp" class="text-text-muted hover:text-white transition-colors text-sm"><i class="fab fa-github mr-1"></i> GitHub</a>
+            </nav>
+            <p class="text-xs text-text-muted">Federato su HTTP. Realizzato con ❤️ da scobru</p>
+        </div>
+    </footer>
+
+</body>
+</html>

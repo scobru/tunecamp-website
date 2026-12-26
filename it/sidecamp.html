@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sidecamp — Cerca, scarica e registra musica</title>
+    <link rel="icon" type="image/svg+xml" href="../tunecamp.svg" />
+    <meta name="description"
+        content="Cerca, scarica e registra musica sul tuo computer con Sidecamp. Nessun account e nessun server richiesto." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://www.tunecamp.org/it/sidecamp.html" />
+    <meta property="og:title" content="Sidecamp — Cerca, scarica e registra musica" />
+    <meta property="og:description" content="Cerca, scarica e registra musica sul tuo computer con Sidecamp. Nessun account e nessun server richiesto." />
+    <meta property="og:image" content="https://www.tunecamp.org/tunecamp.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://www.tunecamp.org/tunecamp.jpg" />
+    <link rel="stylesheet" href="../fonts/fonts.css" />
+    <link rel="stylesheet" href="../vendor/fontawesome/css/all.min.css" />
+    <script src="../vendor/tailwind.js"></script>
+    <link rel="stylesheet" href="../styles.css" />
+    <script src="../theme.js"></script>
+    <style type="text/tailwindcss">
+        @theme {
+            --color-primary: oklch(65% 0.28 290);
+            --color-primary-hover: oklch(75% 0.22 290);
+            --color-bg-base: oklch(10% 0.01 280);
+            --color-bg-surface: oklch(14% 0.01 280);
+            --color-bg-surface-alt: oklch(18% 0.02 280);
+            --color-text-base: oklch(98% 0.005 280);
+            --color-text-muted: oklch(80% 0.02 280);
+            --font-sans: "Inter", sans-serif;
+            --font-display: "Space Grotesk", sans-serif;
+        }
+        body {
+            @apply bg-bg-base text-text-base font-sans antialiased selection:bg-primary/30 overflow-x-hidden;
+        }
+        .glass-card {
+            @apply bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-8 transition-all duration-300 hover:border-primary/40 hover:bg-white/10;
+        }
+        .btn-primary {
+            @apply bg-gradient-to-r from-primary to-purple-500 text-white px-8 py-4 rounded-xl font-bold flex items-center justify-center gap-2 transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_oklch(65%_0.28_290_/_0.5)];
+        }
+        .btn-secondary {
+            @apply bg-white/5 backdrop-blur-sm border border-white/10 text-white px-8 py-4 rounded-xl font-semibold flex items-center justify-center gap-2 transition-all duration-300 hover:bg-white/10 hover:scale-105 hover:border-white/20;
+        }
+        code:not(pre code) {
+            @apply bg-white/10 px-1.5 py-0.5 rounded text-sm font-mono text-purple-300;
+        }
+    </style>
+    <script src="../components/tc-header.js"></script>
+</head>
+
+<body class="min-h-screen flex flex-col relative">
+    <!-- Top Nav -->
+    <tc-header active="sidecamp"></tc-header>
+
+    <!-- Ambient Glow -->
+    <div class="absolute top-[-10%] left-1/2 -translate-x-1/2 w-[800px] h-[800px] bg-primary/15 blur-[130px] rounded-full pointer-events-none -z-10"></div>
+
+    <!-- Main Content -->
+    <main class="flex-1 pt-28 pb-20 px-6">
+        <div class="max-w-6xl mx-auto">
+            <!-- Hero -->
+            <div class="text-center max-w-3xl mx-auto mb-16">
+                <div class="inline-flex items-center gap-2 px-3 py-1 bg-primary/10 border border-primary/20 rounded-full text-xs font-semibold text-primary mb-4">
+                    <i class="fas fa-desktop"></i> App Desktop Autonoma
+                </div>
+                <div class="flex flex-wrap justify-center gap-2 mb-4">
+                    <span class="px-3 py-1 bg-primary/10 border border-primary/20 rounded-full text-xs font-medium text-primary">Windows</span>
+                    <span class="px-3 py-1 bg-purple-500/10 border border-purple-500/20 rounded-full text-xs font-medium text-purple-400">macOS</span>
+                    <span class="px-3 py-1 bg-emerald-500/10 border border-emerald-500/20 rounded-full text-xs font-medium text-emerald-400">Linux</span>
+                    <span class="px-3 py-1 bg-gray-500/10 border border-gray-500/20 rounded-full text-xs font-medium text-gray-400">CLI</span>
+                </div>
+                <h1 class="font-display text-4xl md:text-6xl font-extrabold tracking-tight mb-6">
+                    Cerca. Scarica. <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-pink-500">Registra.</span>
+                </h1>
+                <p class="text-lg text-text-muted leading-relaxed mb-8">
+                    Sidecamp è un&rsquo;app desktop compatta che cerca e scarica musica da 6 fonti (Soulseek, SoundCloud, Bandcamp, torrent, Archive.org e YouTube), registra l&rsquo;audio del tuo computer o giradischi e salva tutto in una cartella locale. Non richiede né account né server.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="https://github.com/scobru/sidecamp" target="_blank" class="btn-primary">
+                        <i class="fab fa-github text-xl"></i> Vedi su GitHub
+                    </a>
+                    <a href="#quickstart" class="btn-secondary">
+                        <i class="fas fa-download text-xl"></i> Inizia subito
+                    </a>
+                </div>
+            </div>
+
+            <!-- Key Features -->
+            <section class="mb-24">
+                <div class="text-center mb-12">
+                    <h2 class="font-display text-2xl md:text-3xl font-bold mb-2">Funzionalità principali</h2>
+                    <p class="text-text-muted">Progettata per velocità, praticità e controllo totale da parte dell&rsquo;utente.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="glass-card flex gap-5">
+                        <div class="w-12 h-12 shrink-0 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary text-xl">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-display text-lg font-bold mb-2">Ricerca e download multi-fonte</h3>
+                            <p class="text-text-muted text-sm leading-relaxed">
+                                Ricerca unificata su Soulseek, SoundCloud, Bandcamp, torrent, Archive.org e YouTube — simultaneamente o filtrata per fonte, con coda di trasferimento in tempo reale.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="glass-card flex gap-5">
+                        <div class="w-12 h-12 shrink-0 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary text-xl">
+                            <i class="fas fa-folder-open"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-display text-lg font-bold mb-2">Browser dei file e player integrato</h3>
+                            <p class="text-text-muted text-sm leading-relaxed">
+                                Esplora i tuoi download e qualsiasi cartella locale aggiunta, crea sottocartelle, sposta o elimina file e directory e ascolta i brani direttamente dalla barra del player integrato.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="glass-card flex gap-5">
+                        <div class="w-12 h-12 shrink-0 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary text-xl">
+                            <i class="fas fa-microphone"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-display text-lg font-bold mb-2">Registratore audio (Modalità Vinile)</h3>
+                            <p class="text-text-muted text-sm leading-relaxed">
+                                Registra l&rsquo;audio di sistema, un ingresso line-in o un giradischi USB in formato MP3 o WAV, con misuratore di livello in tempo reale e separazione automatica delle tracce sui silenzi.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="glass-card flex gap-5">
+                        <div class="w-12 h-12 shrink-0 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary text-xl">
+                            <i class="fas fa-sliders"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-display text-lg font-bold mb-2">Interfaccia desktop compatta e minimale</h3>
+                            <p class="text-text-muted text-sm leading-relaxed">
+                                Spazio di lavoro Electron a tutto schermo pensato per la produttività desktop: barra laterale comprimibile, azioni contestuali nell&rsquo;intestazione, righe di trasferimento compatte, log di terminale unificati e 5 temi (Dark, Nordic, Nordic Dark, Light, Grey).
+                            </p>
+                        </div>
+                    </div>
+                    <div class="glass-card flex gap-5">
+                        <div class="w-12 h-12 shrink-0 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary text-xl">
+                            <i class="fas fa-magnet"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-display text-lg font-bold mb-2">Motore BitTorrent / WebTorrent</h3>
+                            <p class="text-text-muted text-sm leading-relaxed">
+                                Aggiungi direttamente magnet link o file torrent; scarica e condividi in seeding dal tuo desktop con metriche di velocità in tempo reale, avanzamento, controlli di pausa/ripresa e supporto per porta VPN personalizzata.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="glass-card flex gap-5">
+                        <div class="w-12 h-12 shrink-0 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary text-xl">
+                            <i class="fab fa-youtube"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-display text-lg font-bold mb-2">Estrazione audio con yt-dlp</h3>
+                            <p class="text-text-muted text-sm leading-relaxed">
+                                Estrai flussi audio di alta qualità da YouTube, SoundCloud, Bandcamp e centinaia di piattaforme supportate. I binari vengono scaricati e aggiornati automaticamente.
+                            </p>
+                        </div>
+                    </div>
+                    <div class="glass-card flex gap-5">
+                        <div class="w-12 h-12 shrink-0 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary text-xl">
+                            <i class="fas fa-landmark"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-display text-lg font-bold mb-2">Integrazione con Internet Archive</h3>
+                            <p class="text-text-muted text-sm leading-relaxed">
+                                Cerca e scarica audio gratuito e di pubblico dominio direttamente da archive.org nella tua collezione locale — senza dover scaricare nulla manualmente dal browser.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Quick Start Guide -->
+            <section id="quickstart" class="mb-24">
+                <div class="border border-white/10 rounded-3xl p-8 bg-white/3 backdrop-blur-md">
+                    <h2 class="font-display text-2xl md:text-3xl font-bold mb-6">Guida rapida</h2>
+                    
+                    <div class="space-y-8">
+                        <div>
+                            <div class="flex items-center gap-3 mb-3">
+                                <span class="w-7 h-7 rounded-full bg-primary/25 border border-primary/40 flex items-center justify-center text-primary font-bold text-xs">1</span>
+                                <h3 class="font-display font-semibold text-lg">Installa</h3>
+                            </div>
+                            <p class="text-text-muted text-sm mb-3">Scarica la versione per la tua piattaforma desktop:</p>
+                            <div class="flex flex-wrap gap-3 mb-4">
+                                <a href="https://github.com/scobru/sidecamp/releases/latest" target="_blank" class="btn-secondary text-sm px-4 py-2 flex items-center gap-2">
+                                    <i class="fab fa-windows"></i> Windows (.exe)
+                                </a>
+                                <a href="https://github.com/scobru/sidecamp/releases/latest" target="_blank" class="btn-secondary text-sm px-4 py-2 flex items-center gap-2">
+                                    <i class="fab fa-apple"></i> macOS (.dmg)
+                                </a>
+                                <a href="https://github.com/scobru/sidecamp/releases/latest" target="_blank" class="btn-secondary text-sm px-4 py-2 flex items-center gap-2">
+                                    <i class="fab fa-linux"></i> Linux (AppImage / .deb)
+                                </a>
+                            </div>
+                            <p class="text-text-muted text-sm mb-3">Tutte le versioni: <a href="https://github.com/scobru/sidecamp/releases" target="_blank" class="text-primary hover:underline">GitHub Releases</a></p>
+                            <p class="text-text-muted text-sm mb-3">Da riga di comando (senza Electron):</p>
+                            <pre><code># From a clone of the repository, after npm install
+npm run cli --workspace apps/sidecamp-cli -- --help</code></pre>
+                            <p class="text-text-muted text-sm mb-3">Oppure compila dal codice sorgente:</p>
+                            <pre><code>git clone https://github.com/scobru/sidecamp.git
+cd sidecamp
+npm install
+npm run dev --workspace apps/sidecamp      # development mode
+npm run build --workspace apps/sidecamp    # build installer</code></pre>
+                            <p class="text-text-muted text-xs mt-2">Richiede <strong class="text-white">Node.js 18+</strong>. yt-dlp viene scaricato automaticamente al primo utilizzo — non serve alcuna installazione manuale.</p>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center gap-3 mb-3">
+                                <span class="w-7 h-7 rounded-full bg-primary/25 border border-primary/40 flex items-center justify-center text-primary font-bold text-xs">2</span>
+                                <h3 class="font-display font-semibold text-lg">Configura</h3>
+                            </div>
+                            <p class="text-text-muted text-sm mb-3">La ricerca funziona subito. Personalizza ogni dettaglio in <strong class="text-white">Impostazioni</strong>:</p>
+                            <ul class="text-text-muted text-sm space-y-2 list-none">
+                                <li class="flex gap-2"><span class="text-primary">→</span> Aggiungi le <strong class="text-white">credenziali Soulseek</strong> opzionali, una <strong class="text-white">Cartella Libreria</strong> personalizzata e una <strong class="text-white">Porta Torrent</strong> se usi una VPN con port forwarding.</li>
+                                <li class="flex gap-2"><span class="text-primary">→</span> Aggiungi le <strong class="text-white">Cartelle Locali</strong> che desideri esplorare nella sezione File.</li>
+                            </ul>
+                        </div>
+
+                        <div>
+                            <div class="flex items-center gap-3 mb-3">
+                                <span class="w-7 h-7 rounded-full bg-primary/25 border border-primary/40 flex items-center justify-center text-primary font-bold text-xs">3</span>
+                                <h3 class="font-display font-semibold text-lg">Inizia a usare Sidecamp</h3>
+                            </div>
+                            <p class="text-text-muted text-sm">Usa <strong class="text-white">Cerca</strong> per trovare e scaricare musica da 6 fonti e monitorare i <strong class="text-white">Trasferimenti</strong> attivi, organizza e ascolta la tua musica in <strong class="text-white">File</strong>, acquisisci audio in <strong class="text-white">Registra</strong> e consulta i log o cambia tema in <strong class="text-white">Impostazioni</strong>.</p>
+                            <p class="text-text-muted text-sm mt-3">Per condividere file peer-to-peer, usa <a href="https://github.com/scobru/spore" target="_blank" class="text-primary hover:underline">Spore</a>. Per pubblicare la tua musica, caricala dall&rsquo;interfaccia web della tua istanza TuneCamp.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/10 py-12 px-6 bg-bg-surface-alt/30">
+        <div class="max-w-6xl mx-auto flex flex-col items-center">
+            <nav class="flex gap-8 mb-8">
+                <a href="https://scobru.github.io/tunecamp/it/" target="_blank"
+                    class="text-text-muted hover:text-white transition-colors"><i class="fas fa-book mr-2"></i>Docs</a>
+                <a href="https://github.com/scobru/tunecamp"
+                    class="text-text-muted hover:text-white transition-colors"><i
+                        class="fab fa-github mr-2"></i>GitHub</a>
+                <a href="https://web.telegram.org/a/#-1004480953180"
+                    class="text-text-muted hover:text-white transition-colors" target="_blank"><i
+                        class="fab fa-telegram mr-2"></i>Telegram</a>
+                <a href="https://buymeacoffee.com/scobru" class="text-text-muted hover:text-white transition-colors"><i
+                        class="fas fa-mug-hot mr-2"></i>Supporta</a>
+                <a href="legal.html" class="text-text-muted hover:text-white transition-colors"><i
+                        class="fas fa-scale-balanced mr-2"></i>Note legali</a>
+            </nav>
+            <p class="text-sm text-text-muted">
+                Tunecamp è rilasciato sotto licenza MIT. Realizzato con ❤️ per la musica indipendente.
+            </p>
+        </div>
+    </footer>
+</body>
+
+</html>

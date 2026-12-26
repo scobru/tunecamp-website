@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ecosistema — Strumenti basati su Tunecamp</title>
+    <link rel="icon" type="image/svg+xml" href="../tunecamp.svg" />
+    <meta name="description"
+        content="Strumenti autonomi che estendono Tunecamp: Sidecamp e altro ancora. Ognuno ha il proprio repository e può essere usato in modo indipendente." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://www.tunecamp.org/it/ecosystem.html" />
+    <meta property="og:title" content="Ecosistema — Strumenti basati su Tunecamp" />
+    <meta property="og:description" content="Strumenti autonomi che estendono Tunecamp: Sidecamp e altro ancora." />
+    <meta property="og:image" content="https://www.tunecamp.org/tunecamp.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://www.tunecamp.org/tunecamp.jpg" />
+    <link rel="stylesheet" href="../fonts/fonts.css" />
+    <link rel="stylesheet" href="../vendor/fontawesome/css/all.min.css" />
+    <script src="../vendor/tailwind.js"></script>
+    <link rel="stylesheet" href="../styles.css" />
+    <script src="../theme.js"></script>
+    <style type="text/tailwindcss">
+        @theme {
+            --color-primary: oklch(65% 0.28 290);
+            --color-primary-hover: oklch(75% 0.22 290);
+            --color-bg-base: oklch(10% 0.01 280);
+            --color-bg-surface: oklch(14% 0.01 280);
+            --color-bg-surface-alt: oklch(18% 0.02 280);
+            --color-text-base: oklch(98% 0.005 280);
+            --color-text-muted: oklch(80% 0.02 280);
+            --font-sans: "Inter", sans-serif;
+            --font-display: "Space Grotesk", sans-serif;
+        }
+        body {
+            @apply bg-bg-base text-text-base font-sans antialiased selection:bg-primary/30 overflow-x-hidden;
+        }
+        .glass-card {
+            @apply bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-8 transition-all duration-300 hover:border-primary/40 hover:bg-white/10;
+        }
+        .btn-primary {
+            @apply bg-gradient-to-r from-primary to-purple-500 text-white px-8 py-4 rounded-xl font-bold flex items-center justify-center gap-2 transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_oklch(65%_0.28_290_/_0.5)];
+        }
+        .btn-secondary {
+            @apply bg-white/5 backdrop-blur-sm border border-white/10 text-white px-8 py-4 rounded-xl font-semibold flex items-center justify-center gap-2 transition-all duration-300 hover:bg-white/10 hover:scale-105 hover:border-white/20;
+        }
+    </style>
+    <script src="../components/tc-header.js"></script>
+</head>
+
+<body class="min-h-screen flex flex-col relative">
+    <!-- Top Nav -->
+    <tc-header active="ecosystem"></tc-header>
+
+    <!-- Ambient Glow -->
+    <div class="absolute top-[-10%] left-1/2 -translate-x-1/2 w-[800px] h-[800px] bg-primary/15 blur-[130px] rounded-full pointer-events-none -z-10"></div>
+
+    <!-- Main Content -->
+    <main class="flex-1 pt-28 pb-20 px-6">
+        <div class="max-w-5xl mx-auto">
+            <div class="text-center mb-16">
+                <h1 class="font-display text-4xl md:text-5xl font-bold mb-4">
+                    L&rsquo;ecosistema Tunecamp
+                </h1>
+                <p class="text-text-muted text-lg max-w-2xl mx-auto">
+                    Strumenti autonomi che estendono Tunecamp. Ognuno vive nel proprio repository
+                    e può essere utilizzato in modo indipendente.
+                </p>
+            </div>
+
+            <!-- Desktop Apps -->
+            <div class="flex items-center gap-3 mb-6">
+                <i class="fas fa-desktop text-primary"></i>
+                <h2 class="font-display text-2xl font-bold">App Desktop</h2>
+            </div>
+            <p class="text-text-muted text-sm mb-8">
+                Applicazioni native da installare ed eseguire fuori dal browser.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-16">
+                <div class="glass-card group flex flex-col gap-4">
+                    <div class="flex items-center gap-4">
+                        <div
+                            class="w-14 h-14 bg-white/5 rounded-xl flex items-center justify-center text-2xl text-primary group-hover:scale-110 group-hover:bg-primary/20 transition-all duration-300">
+                            <i class="fas fa-plug"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <h3 class="text-xl font-bold font-display">Sidecamp</h3>
+                            <p class="text-xs text-text-muted font-mono break-all">
+                                github.com/scobru/sidecamp
+                            </p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                        <span class="text-[10px] font-mono uppercase tracking-wide text-primary bg-primary/10 border border-primary/30 rounded-full px-2 py-0.5">Windows</span>
+                        <span class="text-[10px] font-mono uppercase tracking-wide text-purple-400 bg-purple-500/10 border border-purple-500/30 rounded-full px-2 py-0.5">macOS</span>
+                        <span class="text-[10px] font-mono uppercase tracking-wide text-emerald-400 bg-emerald-500/10 border border-emerald-500/30 rounded-full px-2 py-0.5">Linux</span>
+                        <span class="text-[10px] font-mono uppercase tracking-wide text-gray-400 bg-gray-500/10 border border-gray-500/30 rounded-full px-2 py-0.5">CLI</span>
+                    </div>
+                    <p class="text-text-muted text-sm leading-relaxed">
+                        App desktop autonoma. Cerca e scarica musica
+                        da Soulseek, torrent, YouTube, SoundCloud, Bandcamp e Archive.org,
+                        e registra l&rsquo;audio del computer o del giradischi in una cartella locale.
+                    </p>
+                    <div class="flex gap-2">
+                        <a href="sidecamp.html" class="btn-primary text-sm !py-2 !px-4 flex-1"><i class="fas fa-info-circle mr-2"></i>Scopri di più</a>
+                        <a href="https://github.com/scobru/sidecamp" target="_blank" class="btn-secondary text-sm !py-2 !px-2"><i class="fab fa-github"></i></a>
+                    </div>
+                    <div class="flex gap-2">
+                        <a href="https://github.com/scobru/sidecamp/releases" target="_blank" class="btn-secondary text-sm !py-2 !px-4 flex-1"><i class="fas fa-download mr-2"></i>Release</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Web Apps -->
+            <div class="flex items-center gap-3 mb-6">
+                <i class="fas fa-flask text-primary"></i>
+                <h2 class="font-display text-2xl font-bold">Web App</h2>
+            </div>
+            <p class="text-text-muted text-sm mb-8">
+                Strumenti via browser e applicazioni web integrate dell&rsquo;ecosistema TuneCamp.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div class="glass-card group flex flex-col gap-4">
+                    <div class="flex items-center gap-4">
+                        <div
+                            class="w-14 h-14 bg-white/5 rounded-xl flex items-center justify-center text-2xl text-cyan-400 group-hover:scale-110 group-hover:bg-cyan-400/20 transition-all duration-300">
+                            <i class="fas fa-play"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <h3 class="text-xl font-bold font-display">
+                                Community Player
+                            </h3>
+                            <p class="text-xs text-text-muted font-mono break-all">
+                                tunecamp.org/player.html
+                            </p>
+                        </div>
+                    </div>
+                    <span class="self-start text-[10px] font-mono uppercase tracking-wide text-cyan-400 bg-cyan-400/10 border border-cyan-400/30 rounded-full px-2 py-0.5">Web App · Integrata</span>
+                    <p class="text-text-muted text-sm leading-relaxed">
+                        Player musicale federato via browser per ascoltare musica indipendente, riprodurre in streaming le uscite dai nodi TuneCamp e scoprire brani pubblici.
+                    </p>
+                    <a href="../player.html"
+                        class="btn-primary text-sm !py-2 !px-4"><i class="fas fa-play mr-2"></i>Apri il Player</a>
+                </div>
+                <div class="glass-card group flex flex-col gap-4">
+                    <div class="flex items-center gap-4">
+                        <div
+                            class="w-14 h-14 bg-white/5 rounded-xl flex items-center justify-center text-2xl text-amber-400 group-hover:scale-110 group-hover:bg-amber-400/20 transition-all duration-300">
+                            <i class="fas fa-layer-group"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <h3 class="text-xl font-bold font-display">
+                                Community Samples
+                            </h3>
+                            <p class="text-xs text-text-muted font-mono break-all">
+                                tunecamp.org/samples.html
+                            </p>
+                        </div>
+                    </div>
+                    <span class="self-start text-[10px] font-mono uppercase tracking-wide text-amber-400 bg-amber-400/10 border border-amber-400/30 rounded-full px-2 py-0.5">Web App · Integrata</span>
+                    <p class="text-text-muted text-sm leading-relaxed">
+                        Libreria aperta di campioni audio ed explorer via browser per cercare, ascoltare in anteprima e scaricare sample pack royalty-free condivisi su TuneCamp.
+                    </p>
+                    <a href="../samples.html"
+                        class="btn-primary text-sm !py-2 !px-4"><i class="fas fa-layer-group mr-2"></i>Esplora i Sample</a>
+                </div>
+            </div>
+
+            <!-- Author Projects / scobrudot.dev -->
+            <div class="mt-16">
+                <div class="glass-card group flex flex-col md:flex-row items-start md:items-center justify-between gap-6 p-8 border border-white/10 hover:border-primary/40 transition-all duration-300">
+                    <div class="flex items-start md:items-center gap-5">
+                        <div class="w-14 h-14 bg-white/5 rounded-2xl flex items-center justify-center text-2xl text-primary group-hover:scale-110 group-hover:bg-primary/20 transition-all duration-300 shrink-0">
+                            <i class="fas fa-user-astronaut"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-center gap-2 mb-1.5">
+                                <h2 class="font-display text-xl font-bold">Altri progetti dell&rsquo;autore</h2>
+                                <span class="text-[10px] font-mono uppercase tracking-wide text-primary bg-primary/10 border border-primary/30 rounded-full px-2 py-0.5">scobru</span>
+                            </div>
+                            <p class="text-text-muted text-sm leading-relaxed max-w-xl">
+                                Scopri altri progetti serverless, self-hosted e P2P realizzati con la stessa filosofia direttamente su <a href="https://scobrudot.dev" target="_blank" rel="noopener" class="text-white hover:text-primary transition-colors underline underline-offset-4 font-mono">scobrudot.dev</a>.
+                            </p>
+                        </div>
+                    </div>
+                    <a href="https://scobrudot.dev" target="_blank" rel="noopener"
+                        class="btn-primary text-sm !py-3 !px-6 whitespace-nowrap self-start md:self-auto">
+                        <span>Visita scobrudot.dev</span>
+                        <i class="fas fa-arrow-up-right-from-square ml-2"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/10 py-12 px-6 bg-bg-surface-alt/30">
+        <div class="max-w-6xl mx-auto flex flex-col items-center">
+            <nav class="flex gap-8 mb-8">
+                <a href="https://scobru.github.io/tunecamp/it/" target="_blank"
+                    class="text-text-muted hover:text-white transition-colors"><i class="fas fa-book mr-2"></i>Docs</a>
+                <a href="https://github.com/scobru/tunecamp"
+                    class="text-text-muted hover:text-white transition-colors"><i
+                        class="fab fa-github mr-2"></i>GitHub</a>
+                <a href="https://web.telegram.org/a/#-1004480953180"
+                    class="text-text-muted hover:text-white transition-colors" target="_blank"><i
+                        class="fab fa-telegram mr-2"></i>Telegram</a>
+                <a href="https://buymeacoffee.com/scobru" class="text-text-muted hover:text-white transition-colors"><i
+                        class="fas fa-mug-hot mr-2"></i>Supporta</a>
+                <a href="legal.html" class="text-text-muted hover:text-white transition-colors"><i
+                        class="fas fa-scale-balanced mr-2"></i>Note legali</a>
+            </nav>
+            <p class="text-sm text-text-muted">
+                Tunecamp è rilasciato sotto licenza MIT. Realizzato con ❤️ per la musica indipendente.
+            </p>
+        </div>
+    </footer>
+</body>
+
+</html>

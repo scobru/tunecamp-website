@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Avvia la tua istanza — Tunecamp</title>
+    <link rel="icon" type="image/svg+xml" href="../tunecamp.svg" />
+    <meta name="description" content="Ospita la tua istanza Tunecamp in pochi minuti ed entra nella rete musicale federata." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://www.tunecamp.org/it/run.html" />
+    <meta property="og:title" content="Avvia la tua istanza — Tunecamp" />
+    <meta property="og:description" content="Ospita la tua istanza Tunecamp in pochi minuti ed entra nella rete musicale federata." />
+    <meta property="og:image" content="https://www.tunecamp.org/tunecamp.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://www.tunecamp.org/tunecamp.jpg" />
+    <link rel="stylesheet" href="../fonts/fonts.css" />
+    <link rel="stylesheet" href="../vendor/fontawesome/css/all.min.css" />
+    <script src="../vendor/tailwind.js"></script>
+    <link rel="stylesheet" href="../styles.css" />
+    <script src="../theme.js"></script>
+    <style type="text/tailwindcss">
+        @theme {
+            --color-primary: oklch(65% 0.28 290);
+            --color-primary-hover: oklch(75% 0.22 290);
+            --color-bg-base: oklch(10% 0.01 280);
+            --color-bg-surface: oklch(14% 0.01 280);
+            --color-bg-surface-alt: oklch(18% 0.02 280);
+            --color-text-base: oklch(98% 0.005 280);
+            --color-text-muted: oklch(80% 0.02 280);
+            --font-sans: "Inter", sans-serif;
+            --font-display: "Space Grotesk", sans-serif;
+        }
+        body {
+            @apply bg-bg-base text-text-base font-sans antialiased selection:bg-primary/30;
+        }
+        .step-card {
+            @apply bg-white/5 border border-white/10 rounded-2xl p-8;
+        }
+        .step-num {
+            @apply w-9 h-9 rounded-full bg-primary/20 border border-primary/40 flex items-center justify-center text-primary font-bold text-sm shrink-0;
+        }
+        .tag {
+            @apply inline-flex items-center gap-1.5 px-3 py-1 bg-white/5 border border-white/10 rounded-full text-xs text-text-muted font-medium;
+        }
+        pre {
+            @apply bg-black/60 border border-white/10 rounded-xl p-5 text-sm font-mono text-green-300 overflow-x-auto leading-relaxed;
+        }
+        code:not(pre code) {
+            @apply bg-white/10 px-1.5 py-0.5 rounded text-sm font-mono text-purple-300;
+        }
+        .warn-box {
+            @apply bg-amber-500/10 border border-amber-500/30 rounded-xl px-5 py-4 text-sm text-amber-200;
+        }
+        .info-box {
+            @apply bg-primary/10 border border-primary/20 rounded-xl px-5 py-4 text-sm text-purple-200;
+        }
+        h3 {
+            @apply font-display text-lg font-bold mb-3 mt-6;
+        }
+        .toc-link {
+            @apply text-text-muted hover:text-primary transition-colors text-sm;
+        }
+        .toc-link.active {
+            @apply text-primary;
+        }
+    </style>
+    <script src="../components/tc-header.js"></script>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Nav -->
+    <tc-header active="run"></tc-header>
+
+    <div class="max-w-7xl mx-auto w-full px-6 py-12 flex-1 flex gap-12">
+
+        <!-- Sidebar TOC -->
+        <aside class="hidden lg:block w-56 shrink-0">
+            <div class="sticky top-24 space-y-1">
+                <p class="text-xs text-text-muted/50 uppercase tracking-widest font-semibold mb-4">In questa pagina</p>
+                <a href="#railway" class="toc-link block py-1">Deploy su Railway</a>
+                <a href="#vps-installer" class="toc-link block py-1">Auto-installer per VPS</a>
+                <a href="#manual-setup" class="toc-link block py-1">Guida alla configurazione manuale</a>
+                <a href="#register" class="toc-link block py-1">Registra la tua istanza</a>
+            </div>
+        </aside>
+
+        <!-- Main content -->
+        <main class="flex-1 min-w-0 max-w-3xl">
+
+            <!-- Hero -->
+            <div class="mb-12">
+                <div class="flex flex-wrap gap-2 mb-5">
+                    <span class="tag"><i class="fas fa-clock"></i> ~10 min</span>
+                    <span class="tag"><i class="fab fa-docker"></i> Docker</span>
+                    <span class="tag"><i class="fas fa-network-wired"></i> Federato</span>
+                </div>
+                <h1 class="font-display text-4xl md:text-5xl font-extrabold tracking-tight mb-4">Avvia la tua istanza</h1>
+                <p class="text-text-muted text-lg leading-relaxed">
+                    Tunecamp è self-hosted. Tu gestisci il server, tu possiedi la musica, tu decidi chi ascolta.
+                    Scegli la strada più rapida qui sotto e segui la guida completa per tutti i dettagli passo dopo passo.
+                </p>
+            </div>
+
+            <!-- Railway: no-VPS alternative -->
+            <section id="railway" class="mb-6 bg-gradient-to-r from-violet-950/60 to-purple-900/40 border border-violet-500/30 rounded-2xl p-8">
+                <div class="flex items-center gap-3 mb-4">
+                    <svg class="w-6 h-6 shrink-0" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4.5 21.5C3.5 17.5 3.5 13.5 4.5 9.5C5.5 5.5 9 2.5 12 2.5C15 2.5 18.5 5.5 19.5 9.5C20.5 13.5 20.5 17.5 19.5 21.5" stroke="#a78bfa" stroke-width="2" stroke-linecap="round"/><path d="M12 2.5V21.5" stroke="#a78bfa" stroke-width="2" stroke-linecap="round"/></svg>
+                    <h2 class="font-display text-xl font-bold">Nessuna VPS? Fai il deploy su Railway</h2>
+                    <span class="tag ml-auto"><i class="fas fa-bolt text-amber-400"></i> ~2 min</span>
+                </div>
+                <p class="text-text-muted text-sm mb-5">
+                    Salta del tutto la configurazione Docker. Railway crea la tua istanza, collega un volume persistente e ti fornisce un URL pubblico HTTPS &#8212; tutto con un solo clic.
+                    SSL è già incluso, quindi la federazione funziona subito.
+                </p>
+                <a href="https://railway.com/deploy/tunecamp?referralCode=BUSsSY&amp;utm_medium=integration&amp;utm_source=template&amp;utm_campaign=generic"
+                   target="_blank" rel="noopener"
+                   class="inline-block hover:scale-105 transition-transform">
+                    <img src="https://railway.com/button.svg" alt="Deploy su Railway" class="h-10" />
+                </a>
+                <div class="mt-5 pt-5 border-t border-white/10 grid sm:grid-cols-3 gap-4 text-sm">
+                    <div class="flex items-start gap-3">
+                        <i class="fas fa-lock text-green-400 mt-0.5 shrink-0"></i>
+                        <span class="text-text-muted">HTTPS automatico &#8212; nessun bisogno di Nginx o Certbot</span>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <i class="fas fa-database text-blue-400 mt-0.5 shrink-0"></i>
+                        <span class="text-text-muted">Volume persistente per database e file multimediali</span>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <i class="fas fa-globe text-primary mt-0.5 shrink-0"></i>
+                        <span class="text-text-muted">Imposta <code>TUNECAMP_PUBLIC_URL</code> per abilitare la federazione</span>
+                    </div>
+                </div>
+                <p class="text-xs text-text-muted mt-4">Consulta la <a href="https://scobru.github.io/tunecamp/it/railway" target="_blank" class="underline hover:text-white transition-colors">guida al deploy su Railway</a> per variabili d&rsquo;ambiente, archiviazione persistente e configurazione della federazione.</p>
+            </section>
+
+            <!-- VPS Auto-Installer -->
+            <section id="vps-installer" class="mb-6 bg-gradient-to-r from-teal-950/60 to-emerald-900/40 border border-teal-500/30 rounded-2xl p-8">
+                <div class="flex items-center gap-3 mb-4">
+                    <i class="fas fa-terminal text-teal-400 text-xl"></i>
+                    <h2 class="font-display text-xl font-bold">Auto-installer per VPS (Consigliato)</h2>
+                    <span class="tag ml-auto"><i class="fas fa-magic text-amber-400"></i> ~3 min</span>
+                </div>
+                <p class="text-text-muted text-sm mb-5">
+                    Hai appena noleggiato una VPS (Ubuntu/Debian)? Esegui questo singolo comando per installare automaticamente Docker, Docker Compose, Nginx, Certbot (SSL), configurare il firewall, clonare il repository e avviare la tua istanza TuneCamp:
+                </p>
+                <pre class="bg-black/40 border border-white/5 rounded-xl p-4 font-mono text-sm overflow-x-auto mb-5 text-teal-300">curl -fsSL https://tunecamp.org/install.sh | sudo bash</pre>
+                <div class="pt-5 border-t border-white/10 grid sm:grid-cols-3 gap-4 text-sm">
+                    <div class="flex items-start gap-3">
+                        <i class="fas fa-cogs text-teal-400 mt-0.5 shrink-0"></i>
+                        <span class="text-text-muted">Procedura interattiva per associare la tua cartella musicale e le credenziali admin</span>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <i class="fas fa-shield-alt text-green-400 mt-0.5 shrink-0"></i>
+                        <span class="text-text-muted">Registrazione automatica del certificato SSL Let&rsquo;s Encrypt per il tuo dominio</span>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <i class="fas fa-bolt text-amber-400 mt-0.5 shrink-0"></i>
+                        <span class="text-text-muted">Configura automaticamente il reverse proxy Nginx con supporto WebSocket</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Manual setup CTA - single source of truth (resolves issue #1198) -->
+            <section id="manual-setup" class="step-card mb-6">
+                <div class="flex items-start gap-4 mb-5">
+                    <i class="fas fa-book-open text-primary text-2xl mt-0.5 shrink-0"></i>
+                    <div>
+                        <h2 class="font-display text-xl font-bold mb-1">Configurazione manuale Docker e tutto il resto</h2>
+                        <p class="text-text-muted text-sm leading-relaxed">
+                            Prerequisiti, comandi Docker passo dopo passo, sicurezza al primo accesso, scansione della libreria musicale,
+                            configurazione di Nginx e SSL, ingresso nella rete federata e integrazioni opzionali sono tutti trattati
+                            nella guida completa &#8212; il riferimento unico per ogni dettaglio di installazione.
+                        </p>
+                    </div>
+                </div>
+                <a href="https://scobru.github.io/tunecamp/it/getting-started"
+                   target="_blank" rel="noopener"
+                   class="inline-flex items-center gap-2 bg-gradient-to-r from-primary to-purple-500 text-white px-6 py-3 rounded-xl font-semibold text-sm hover:scale-105 transition-all shadow-lg shadow-primary/20">
+                    <i class="fas fa-book-open"></i>
+                    Guida completa &#8594;
+                </a>
+                <div class="mt-6 pt-5 border-t border-white/10 grid sm:grid-cols-2 gap-3 text-xs text-text-muted">
+                    <div class="flex items-center gap-2"><i class="fas fa-check text-green-400"></i> Configurazione Docker Compose</div>
+                    <div class="flex items-center gap-2"><i class="fas fa-check text-green-400"></i> Primo accesso e password admin</div>
+                    <div class="flex items-center gap-2"><i class="fas fa-check text-green-400"></i> Scansione e pubblicazione della musica</div>
+                    <div class="flex items-center gap-2"><i class="fas fa-check text-green-400"></i> Nginx + SSL (dominio pubblico)</div>
+                    <div class="flex items-center gap-2"><i class="fas fa-check text-green-400"></i> Federazione e registrazione nella rete</div>
+                    <div class="flex items-center gap-2"><i class="fas fa-check text-green-400"></i> Subsonic, pagamenti, bot Telegram&hellip;</div>
+                </div>
+            </section>
+
+            <!-- CTA + Register -->
+            <div id="register" class="bg-gradient-to-r from-primary/20 to-purple-600/20 border border-primary/30 rounded-2xl p-8">
+                <h2 class="font-display text-2xl font-bold mb-2">Istanza già attiva?</h2>
+                <p class="text-text-muted mb-5">Registrala per comparire subito nella directory della rete.</p>
+                <form id="registerForm" class="flex gap-2 mb-3" onsubmit="return false;">
+                    <input id="registerUrl" type="text" placeholder="tua-istanza.esempio.com"
+                        class="flex-1 px-4 py-2.5 rounded-xl bg-white/10 border border-white/10 text-white placeholder-text-muted text-sm focus:outline-none focus:border-primary" />
+                    <button id="registerBtn" type="submit"
+                        class="shrink-0 bg-gradient-to-r from-primary to-purple-500 text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:scale-105 transition-all">Registra</button>
+                </form>
+                <p id="registerMsg" class="hidden text-sm mb-3"></p>
+                <a href="https://github.com/scobru/tunecamp" target="_blank" class="inline-flex items-center gap-2 text-text-muted hover:text-white transition-colors text-sm">
+                    <i class="fab fa-github"></i> Vedi su GitHub
+                </a>
+            </div>
+
+        </main>
+    </div>
+
+        <footer class="border-t border-white/10 py-8 mt-auto bg-black/50">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-4">
+            <nav class="flex gap-6 flex-wrap justify-center">
+                <a href="about.html" class="text-text-muted hover:text-white transition-colors text-sm">Panoramica</a>
+                <a href="../index.html" class="text-text-muted hover:text-white transition-colors text-sm">Esplora</a>
+                <a href="run.html" class="text-white text-sm font-medium">Avvia istanza</a>
+                <a href="usecases.html" class="text-text-muted hover:text-white transition-colors text-sm">Casi d&rsquo;uso</a>
+                <a href="manifesto.html" class="text-text-muted hover:text-white transition-colors text-sm">Manifesto</a>
+                <a href="legal.html" class="text-text-muted hover:text-white transition-colors text-sm">Note legali</a>
+                <a href="https://scobru.github.io/tunecamp/it/" target="_blank" class="text-text-muted hover:text-white transition-colors text-sm">Docs</a>
+                <a href="https://github.com/scobru/tunecamp" class="text-text-muted hover:text-white transition-colors text-sm"><i class="fab fa-github mr-1"></i> GitHub</a>
+            </nav>
+            <p class="text-xs text-text-muted">Federato su HTTP. Realizzato con ❤️ da scobru</p>
+        </div>
+    </footer>
+
+    <script src="../config.js"></script>
+    <script>
+        function normalizeInstanceUrl(raw) {
+            let url = (raw || '').trim();
+            if (!url) return null;
+            url = url.replace(/^[a-z]+:\/\//i, '');
+            url = url.replace(/\/+$/, '');
+            if (!url) return null;
+            let parsed;
+            try { parsed = new URL('https://' + url); } catch { return null; }
+            if (!parsed.hostname || !parsed.hostname.includes('.') || /\s/.test(parsed.hostname)) return null;
+            return parsed.origin;
+        }
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('registerBtn');
+            const msg = document.getElementById('registerMsg');
+            const input = document.getElementById('registerUrl');
+            const showMsg = (text, ok) => {
+                msg.textContent = text;
+                msg.className = 'text-sm ' + (ok ? 'text-green-400' : 'text-red-400');
+                msg.classList.remove('hidden');
+            };
+            const url = normalizeInstanceUrl(input.value);
+            if (!url) { showMsg('Inserisci un URL di istanza valido, es. miosito.esempio.com', false); return; }
+            const directories = (Array.isArray(window.TUNECAMP_DIRECTORY) ? window.TUNECAMP_DIRECTORY : [])
+                .map(d => normalizeInstanceUrl(d)).filter(Boolean);
+            if (!directories.length) { showMsg('Nessuna directory configurata. Riprova più tardi.', false); return; }
+            btn.disabled = true; btn.textContent = 'Registrazione…'; msg.classList.add('hidden');
+            let lastError = 'Impossibile raggiungere alcun server directory. Riprova più tardi.';
+            try {
+                for (const directory of directories) {
+                    let res;
+                    try {
+                        res = await fetch(`${directory}/api/community/register?url=${encodeURIComponent(url)}`, {
+                            method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }),
+                        });
+                    } catch { continue; }
+                    const data = await res.json().catch(() => ({}));
+                    if (res.ok) { showMsg(data.message || 'Registrata! Comparirai a breve nella directory.', true); input.value = ''; return; }
+                    if (res.status === 422) lastError = 'Istanza Tunecamp non raggiungibile — assicurati che il server sia attivo e accessibile pubblicamente.';
+                    else if (res.status === 429) lastError = 'Troppe richieste di registrazione. Riprova più tardi.';
+                    else if (res.status === 404) lastError = 'Il server directory non supporta la registrazione (HTTP 404).';
+                    else if (data.error) lastError = `${data.error} (HTTP ${res.status})`;
+                    else lastError = `Registrazione non riuscita (HTTP ${res.status}).`;
+                }
+                showMsg(lastError, false);
+            } finally { btn.disabled = false; btn.textContent = 'Registra'; }
+        });
+
+        // TOC active link on scroll
+        (function () {
+            const links = document.querySelectorAll('.toc-link');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(e => {
+                    const link = document.querySelector(`.toc-link[href="#${e.target.id}"]`);
+                    if (link) link.classList.toggle('active', e.isIntersecting);
+                });
+            }, { rootMargin: '-20% 0px -70% 0px' });
+            document.querySelectorAll('section[id], div[id]').forEach(el => observer.observe(el));
+        })();
+    </script>
+</body>
+</html>

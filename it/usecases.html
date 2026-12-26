@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Chi usa Tunecamp — Casi d'uso</title>
+    <link rel="icon" type="image/svg+xml" href="../tunecamp.svg" />
+    <meta name="description"
+        content="Dalle etichette indipendenti ai collezionisti di vinili agli archivisti digitali — scopri chi usa Tunecamp e perché." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://www.tunecamp.org/it/usecases.html" />
+    <meta property="og:title" content="Chi usa Tunecamp — Casi d'uso" />
+    <meta property="og:description" content="Dalle etichette indipendenti ai collezionisti di vinili agli archivisti digitali — scopri chi usa Tunecamp e perché." />
+    <meta property="og:image" content="https://www.tunecamp.org/tunecamp.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://www.tunecamp.org/tunecamp.jpg" />
+    <link rel="stylesheet" href="../fonts/fonts.css" />
+    <link rel="stylesheet" href="../vendor/fontawesome/css/all.min.css" />
+    <script src="../vendor/tailwind.js"></script>
+    <link rel="stylesheet" href="../styles.css" />
+    <script src="../theme.js"></script>
+    <style type="text/tailwindcss">
+        @theme {
+            --color-primary: oklch(65% 0.28 290);
+            --color-primary-hover: oklch(75% 0.22 290);
+            --color-bg-base: oklch(10% 0.01 280);
+            --color-bg-surface: oklch(14% 0.01 280);
+            --color-bg-surface-alt: oklch(18% 0.02 280);
+            --color-text-base: oklch(98% 0.005 280);
+            --color-text-muted: oklch(80% 0.02 280);
+            --font-sans: "Inter", sans-serif;
+            --font-display: "Space Grotesk", sans-serif;
+        }
+        body {
+            @apply bg-bg-base text-text-base font-sans antialiased selection:bg-primary/30 overflow-x-hidden;
+        }
+        .glass-card {
+            @apply bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl transition-all duration-300 hover:border-primary/40 hover:bg-white/8 hover:shadow-[0_8px_32px_oklch(65%_0.28_290_/_0.12)];
+        }
+        .use-case-tag {
+            @apply inline-block text-[0.65rem] font-semibold uppercase tracking-widest px-2.5 py-1 rounded-full border;
+        }
+        .section-label {
+            font-size: 0.7rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: oklch(65% 0.28 290 / 0.7);
+            font-weight: 600;
+        }
+        .pull-quote {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 800;
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+        }
+    </style>
+    <script src="../components/tc-header.js"></script>
+</head>
+
+<body class="min-h-screen flex flex-col relative">
+
+    <!-- Nav -->
+    <tc-header active="usecases"></tc-header>
+
+    <!-- Ambient glow -->
+    <div class="absolute top-[-10%] left-1/2 -translate-x-1/2 w-[700px] h-[700px] bg-primary/15 blur-[130px] rounded-full pointer-events-none -z-10"></div>
+    <div class="absolute top-[60%] right-[-5%] w-[400px] h-[400px] bg-pink-500/8 blur-[100px] rounded-full pointer-events-none -z-10"></div>
+
+    <!-- Hero -->
+    <header class="pt-24 pb-16 px-6 text-center relative">
+        <div class="max-w-3xl mx-auto">
+            <p class="section-label mb-5">Casi d'uso</p>
+            <h1 class="font-display text-4xl md:text-6xl font-extrabold tracking-tight mb-6 leading-tight">
+                Chi gestisce<br/>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-pink-400">Tunecamp?</span>
+            </h1>
+            <p class="text-lg text-text-muted max-w-2xl mx-auto leading-relaxed">
+                Tunecamp è un'infrastruttura, non una piattaforma — il che significa che si adatta a persone molto diverse.
+                Ecco alcuni dei modi in cui viene utilizzato e i problemi che risolve in ogni scenario.
+            </p>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto w-full px-6 pb-24 flex-1">
+
+        <!-- ── 1. Independent Artist ── -->
+        <section class="mb-6" id="independent-artist">
+            <div class="glass-card p-8 md:p-10 flex flex-col md:flex-row gap-8 md:gap-12">
+                <div class="shrink-0 flex flex-col items-center md:items-start gap-4 md:w-56">
+                    <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-primary/30 to-purple-700/40 border border-primary/30 flex items-center justify-center text-4xl">
+                        🎸
+                    </div>
+                    <span class="use-case-tag text-primary border-primary/30 bg-primary/10">Artista</span>
+                    <h2 class="font-display text-2xl font-bold text-center md:text-left leading-snug">L'artista indipendente</h2>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-text-muted leading-relaxed mb-5">
+                        Pubblichi musica sulle piattaforme di streaming da anni. Ogni mese ricevi un report dei pagamenti — e ogni mese ti ricordi che 0,003 € a riproduzione non sono una relazione. I tuoi fan non si abbonano a <em>te</em>, si abbonano alla piattaforma. Nel catalogo sei intercambiabile con qualsiasi altro artista.
+                    </p>
+                    <p class="text-white/80 leading-relaxed mb-5">
+                        Con Tunecamp gestisci il tuo server su <code class="text-primary/80 bg-white/5 px-1.5 py-0.5 rounded text-sm">tuonome.com</code>. I fan visitano il tuo sito, ascoltano le tue uscite in streaming e acquistano i download direttamente — senza commissioni trattenute. Grazie al tuo profilo sul Fediverso, chiunque su Mastodon o Pixelfed può seguirti e ricevere una notifica appena pubblichi qualcosa di nuovo. Carichi una demo grezza ed è online il pomeriggio stesso in cui l'hai registrata.
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6">
+                        <div class="bg-white/5 rounded-xl p-4 border border-white/8">
+                            <div class="text-primary mb-2"><i class="fas fa-wallet"></i></div>
+                            <div class="text-sm font-semibold mb-1">Vendite dirette</div>
+                            <div class="text-xs text-text-muted">Integrazione Stripe — vendi album a qualsiasi prezzo e tieni il 100%</div>
+                        </div>
+                        <div class="bg-white/5 rounded-xl p-4 border border-white/8">
+                            <div class="text-primary mb-2"><i class="fas fa-bell"></i></div>
+                            <div class="text-sm font-semibold mb-1">Portata sul Fediverso</div>
+                            <div class="text-xs text-text-muted">ActivityPub permette ai fan di seguirti da qualsiasi istanza Mastodon</div>
+                        </div>
+                        <div class="bg-white/5 rounded-xl p-4 border border-white/8">
+                            <div class="text-primary mb-2"><i class="fas fa-lock-open"></i></div>
+                            <div class="text-sm font-semibold mb-1">Codici di sblocco</div>
+                            <div class="text-xs text-text-muted">Proteggi contenuti esclusivi — invia codici a chi ti supporta</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── 2. Independent Label ── -->
+        <section class="mb-6" id="independent-label">
+            <div class="glass-card p-8 md:p-10 flex flex-col md:flex-row gap-8 md:gap-12">
+                <div class="shrink-0 flex flex-col items-center md:items-start gap-4 md:w-56">
+                    <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-pink-500/30 to-rose-700/40 border border-pink-500/30 flex items-center justify-center text-4xl">
+                        🏷️
+                    </div>
+                    <span class="use-case-tag text-pink-400 border-pink-500/30 bg-pink-500/10">Etichetta</span>
+                    <h2 class="font-display text-2xl font-bold text-center md:text-left leading-snug">L'etichetta indipendente</h2>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-text-muted leading-relaxed mb-5">
+                        Gestisci una piccola etichetta — cinque, magari dieci artisti. Ti occupi di distribuzione, copertine, social media e dell'eterna domanda su cosa fare la prossima volta che Bandcamp cambierà commissioni. L'intero roster vive su un'infrastruttura di terze parti che paghi ma non controlli.
+                    </p>
+                    <p class="text-white/80 leading-relaxed mb-5">
+                        Una singola istanza Tunecamp diventa la casa dell'etichetta. Carichi ogni uscita, mantieni l'intero catalogo storico e lasci che ogni artista abbia la propria pagina sullo stesso server. Le nuove uscite arrivano contemporaneamente sul Fediverso e sul tuo store. I fan che acquistano direttamente ti evitano di perdere una percentuale in intermediari su ogni transazione. E quando devi migrare un formato audio o aggiornare i metadati di tutto il catalogo, lo fai senza aprire un ticket di supporto.
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6">
+                        <div class="bg-white/5 rounded-xl p-4 border border-white/8">
+                            <div class="text-pink-400 mb-2"><i class="fas fa-users"></i></div>
+                            <div class="text-sm font-semibold mb-1">Roster multi-artista</div>
+                            <div class="text-xs text-text-muted">Gestisci tutti i tuoi artisti da una sola istanza</div>
+                        </div>
+                        <div class="bg-white/5 rounded-xl p-4 border border-white/8">
+                            <div class="text-pink-400 mb-2"><i class="fas fa-brain"></i></div>
+                            <div class="text-sm font-semibold mb-1">Metadati AI</div>
+                            <div class="text-xs text-text-muted">L'identificazione automatica degli album mantiene ordinato il catalogo</div>
+                        </div>
+                        <div class="bg-white/5 rounded-xl p-4 border border-white/8">
+                            <div class="text-pink-400 mb-2"><i class="fas fa-box-open"></i></div>
+                            <div class="text-sm font-semibold mb-1">Catalogo completo</div>
+                            <div class="text-xs text-text-muted">Catalogo storico, anteprime, edizioni limitate — tutto in un unico posto</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── 3. Vinyl Collectors Crew ── -->
+        <section class="mb-6" id="vinyl-collectors">
+            <div class="glass-card p-8 md:p-10 flex flex-col md:flex-row gap-8 md:gap-12">
+                <div class="shrink-0 flex flex-col items-center md:items-start gap-4 md:w-56">
+                    <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-amber-500/30 to-orange-700/40 border border-amber-500/30 flex items-center justify-center text-4xl">
+                        🎶
+                    </div>
+                    <span class="use-case-tag text-amber-400 border-amber-500/30 bg-amber-500/10">Collezionisti</span>
+                    <h2 class="font-display text-2xl font-bold text-center md:text-left leading-snug">La crew di collezionisti di vinili e musica</h2>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-text-muted leading-relaxed mb-5">
+                        Tu e i tuoi amici collezionate dischi da decenni — jazz, dub, krautrock, soul raro. Condividete i rip in un gruppo Telegram, discutete sulla taratura del giradischi e convivete con la silenziosa ansia che l'hard disk con la vostra collezione digitalizzata prima o poi si rompa, portandosi via trent'anni di ricerca nei mercatini.
+                    </p>
+                    <p class="text-white/80 leading-relaxed mb-5">
+                        Un'istanza Tunecamp condivisa diventa la sala d'ascolto privata e l'archivio della vostra crew. Ognuno contribuisce con i rip della propria collezione. L'API Subsonic ti permette di ascoltare tutto in streaming dal telefono mentre sei a una fiera del disco. La federazione consente di collegarsi ad altre comunità di collezionisti e trovare quella stampa introvabile sull'istanza di qualcun altro. I file sono vostri, ospitati su hardware in casa di qualcuno, non chiusi dietro un abbonamento.
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6">
+                        <div class="bg-white/5 rounded-xl p-4 border border-white/8">
+                            <div class="text-amber-400 mb-2"><i class="fas fa-mobile-screen"></i></div>
+                            <div class="text-sm font-semibold mb-1">Subsonic su mobile</div>
+                            <div class="text-xs text-text-muted">Ascolta la tua collezione ovunque con DSub, Symfonium o Amuse</div>
+                        </div>
+                        <div class="bg-white/5 rounded-xl p-4 border border-white/8 hover:border-primary/30 transition-colors">
+                            <div class="text-amber-400 mb-2"><i class="fas fa-plug"></i></div>
+                            <div class="text-sm font-semibold mb-1"><a href="sidecamp.html" class="hover:text-primary transition-colors">sidecamp</a></div>
+                            <div class="text-xs text-text-muted">Registra i tuoi vinili in MP3 o WAV, divisi in tracce e pronti per l'upload</div>
+                        </div>
+                        <div class="bg-white/5 rounded-xl p-4 border border-white/8">
+                            <div class="text-amber-400 mb-2"><i class="fas fa-share-nodes"></i></div>
+                            <div class="text-sm font-semibold mb-1">Federazione</div>
+                            <div class="text-xs text-text-muted">Scopri le istanze di altri collezionisti lungo tutta la rete</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── 4. Music Curator ── -->
+        <section class="mb-6" id="music-curator">
+            <div class="glass-card p-8 md:p-10 flex flex-col md:flex-row gap-8 md:gap-12">
+                <div class="shrink-0 flex flex-col items-center md:items-start gap-4 md:w-56">
+                    <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-cyan-500/30 to-teal-700/40 border border-cyan-500/30 flex items-center justify-center text-4xl">
+                        📻
+                    </div>
+                    <span class="use-case-tag text-cyan-400 border-cyan-500/30 bg-cyan-500/10">Curatore</span>
+                    <h2 class="font-display text-2xl font-bold text-center md:text-left leading-snug">Il curatore musicale e la radio di comunità</h2>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-text-muted leading-relaxed mb-5">
+                        Gestisci un blog, una newsletter, un server Discord o una web radio comunitaria. Passi ore a preparare guide all'ascolto, mix tematici, introduzioni ad artisti sconosciuti. La tua community si fida del tuo gusto. Ma nel momento stesso in cui la mandi su un link di streaming, la stai consegnando a un algoritmo che proverà subito a portarla lontano da ciò che hai costruito.
+                    </p>
+                    <p class="text-white/80 leading-relaxed mb-5">
+                        La tua istanza Tunecamp è il tuo spazio editoriale. Carichi la musica che selezioni — con permesso o con licenza aperta — e la presenti a modo tuo: in album, curata per atmosfera, con il contesto scritto da te. La tua community ascolta sul tuo sito e segue la tua istanza da Mastodon. Quando pubblichi un nuovo set, lo vedono nel loro feed — non sepolto sotto i consigli di una piattaforma.
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6">
+                        <div class="bg-white/5 rounded-xl p-4 border border-white/8">
+                            <div class="text-cyan-400 mb-2"><i class="fas fa-water"></i></div>
+                            <div class="text-sm font-semibold mb-1">Player curato</div>
+                            <div class="text-xs text-text-muted">Forme d'onda e un'interfaccia di qualità che la tua community amerà usare</div>
+                        </div>
+                        <div class="bg-white/5 rounded-xl p-4 border border-white/8">
+                            <div class="text-cyan-400 mb-2"><i class="fas fa-network-wired"></i></div>
+                            <div class="text-sm font-semibold mb-1">Feed ActivityPub</div>
+                            <div class="text-xs text-text-muted">Ogni nuovo caricamento viene pubblicato automaticamente sul Fediverso</div>
+                        </div>
+                        <div class="bg-white/5 rounded-xl p-4 border border-white/8">
+                            <div class="text-cyan-400 mb-2"><i class="fas fa-globe"></i></div>
+                            <div class="text-sm font-semibold mb-1">Il tuo dominio</div>
+                            <div class="text-xs text-text-muted">L'ascolto avviene sul tuo URL, nel tuo design, alle tue condizioni</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── 5. Digital Preservationist ── -->
+        <section class="mb-6" id="digital-preservationist">
+            <div class="glass-card p-8 md:p-10 flex flex-col md:flex-row gap-8 md:gap-12">
+                <div class="shrink-0 flex flex-col items-center md:items-start gap-4 md:w-56">
+                    <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-emerald-500/30 to-green-700/40 border border-emerald-500/30 flex items-center justify-center text-4xl">
+                        🏛️
+                    </div>
+                    <span class="use-case-tag text-emerald-400 border-emerald-500/30 bg-emerald-500/10">Conservazione</span>
+                    <h2 class="font-display text-2xl font-bold text-center md:text-left leading-snug">Il filantropo di Internet e l'archivista digitale</h2>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-text-muted leading-relaxed mb-5">
+                        Come chi sta dietro ad Anna's Archive o alle collezioni musicali di Internet Archive, credi che la conservazione culturale sia un atto di servizio pubblico. Hai visto cataloghi di netlabel sparire allo scadere di un dominio. Hai visto intere scene evaporare da Internet — i primi forum dubstep, i blog di noise sperimentale, tradizioni folk regionali registrate in salotto negli anni Novanta — perché nessuna istituzione ha ritenuto valesse la pena conservarle.
+                    </p>
+                    <p class="text-white/80 leading-relaxed mb-5">
+                        La tua istanza Tunecamp è un nodo biblioteca. La fai girare su un server con archiviazione ridondata, condividi ogni caricamento come torrent e ti colleghi ad altre istanze orientate alla preservazione nella federazione. La musica resta trovabile. I metadati restano accurati. Se tra cinque anni qualcuno cercherà sul web un disco dimenticato, la tua istanza sarà lì — non un link Bandcamp morto, non un 404. Il manifesto lo dice chiaramente: <em>questo non è solo un server di streaming, è un archivio personale.</em>
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6">
+                        <div class="bg-white/5 rounded-xl p-4 border border-white/8">
+                            <div class="text-emerald-400 mb-2"><i class="fas fa-archive"></i></div>
+                            <div class="text-sm font-semibold mb-1">Archivio permanente</div>
+                            <div class="text-xs text-text-muted">I file vivono su hardware che controlli, in formati aperti, senza scadenza</div>
+                        </div>
+                        <div class="bg-white/5 rounded-xl p-4 border border-white/8">
+                            <div class="text-emerald-400 mb-2"><i class="fas fa-share-nodes"></i></div>
+                            <div class="text-sm font-semibold mb-1">Rete distribuita</div>
+                            <div class="text-xs text-text-muted">La federazione elimina ogni singolo punto di rottura nell'archivio</div>
+                        </div>
+                        <div class="bg-white/5 rounded-xl p-4 border border-white/8">
+                            <div class="text-emerald-400 mb-2"><i class="fas fa-magnifying-glass"></i></div>
+                            <div class="text-sm font-semibold mb-1">Trovabile per sempre</div>
+                            <div class="text-xs text-text-muted">Metadati completi, ricerca e un URL pubblico che non muore</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── 6. Music School / Workshop ── -->
+        <section class="mb-6" id="music-school">
+            <div class="glass-card p-8 md:p-10 flex flex-col md:flex-row gap-8 md:gap-12">
+                <div class="shrink-0 flex flex-col items-center md:items-start gap-4 md:w-56">
+                    <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-violet-500/30 to-indigo-700/40 border border-violet-500/30 flex items-center justify-center text-4xl">
+                        🎓
+                    </div>
+                    <span class="use-case-tag text-violet-400 border-violet-500/30 bg-violet-500/10">Formazione</span>
+                    <h2 class="font-display text-2xl font-bold text-center md:text-left leading-snug">La scuola di musica e i laboratori</h2>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-text-muted leading-relaxed mb-5">
+                        Insegni produzione musicale, gestisci una residenza di songwriting o organizzi laboratori comunitari di registrazione. I tuoi studenti creano lavori che meritano di essere condivisi. Oggi finiscono in una cartella Google Drive condivisa che nessuno apre, oppure su SoundCloud a competere per attenzione con ogni altro brano caricato su Internet.
+                    </p>
+                    <p class="text-white/80 leading-relaxed mb-5">
+                        Un'istanza Tunecamp diventa il portfolio vivo della scuola. Gli studenti caricano le proprie registrazioni con metadati curati; l'istanza diventa la vetrina di fine anno, la prova del lavoro svolto, il link di portfolio da inviare a etichette e residenze. Per un esperimento veloce basta caricare una registrazione dal telefono direttamente dal browser — senza DAW né configurazioni hardware. Genitori, ospiti e altre scuole possono esplorare liberamente il catalogo. Nulla è chiuso dietro un abbonamento.
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6">
+                        <div class="bg-white/5 rounded-xl p-4 border border-white/8">
+                            <div class="text-violet-400 mb-2"><i class="fas fa-cloud-arrow-up"></i></div>
+                            <div class="text-sm font-semibold mb-1">Carica e pubblica</div>
+                            <div class="text-xs text-text-muted">Nessuna barriera software — trascina un file nel browser ed è pubblicato</div>
+                        </div>
+                        <div class="bg-white/5 rounded-xl p-4 border border-white/8">
+                            <div class="text-violet-400 mb-2"><i class="fas fa-palette"></i></div>
+                            <div class="text-sm font-semibold mb-1">Pronto da mostrare</div>
+                            <div class="text-xs text-text-muted">Un URL pubblico e un'interfaccia pulita che gli studenti possono condividere con orgoglio</div>
+                        </div>
+                        <div class="bg-white/5 rounded-xl p-4 border border-white/8">
+                            <div class="text-violet-400 mb-2"><i class="fas fa-cloud-arrow-up"></i></div>
+                            <div class="text-sm font-semibold mb-1">Nessun vincolo di piattaforma</div>
+                            <div class="text-xs text-text-muted">I file appartengono alla scuola — migra, esporta o sposta tutto quando vuoi</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── 7. Beatmaker / Producer ── -->
+        <section class="mb-6" id="beatmaker-producer">
+            <div class="glass-card p-8 md:p-10 flex flex-col md:flex-row gap-8 md:gap-12">
+                <div class="shrink-0 flex flex-col items-center md:items-start gap-4 md:w-56">
+                    <div class="w-20 h-20 rounded-2xl bg-gradient-to-br from-lime-500/30 to-teal-700/40 border border-lime-500/30 flex items-center justify-center text-4xl">
+                        🎛️
+                    </div>
+                    <span class="use-case-tag text-lime-400 border-lime-500/30 bg-lime-500/10">Producer</span>
+                    <h2 class="font-display text-2xl font-bold text-center md:text-left leading-snug">Il beatmaker e producer</h2>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <p class="text-text-muted leading-relaxed mb-5">
+                        Crei loop di batteria, tagli voci e prepari pack di one-shot e loop per altri producer — ma ogni sito di sample pretende un account, un paywall o nasconde le condizioni di licenza in postille minuscole di cui devi fidarti alla cieca.
+                    </p>
+                    <p class="text-white/80 leading-relaxed mb-5">
+                        La libreria gratuita di sample di Tunecamp ti permette di caricare loop e one-shot con BPM, tonalità, tag e una licenza chiara (CC0, CC-BY, CC-BY-SA o royalty-free) associata a ogni file — nessun prezzo, nessuna vendita, nessun sistema a crediti. Chiunque navighi l'istanza può ascoltarli in anteprima e scaricarli direttamente. Essendo federata, un sample pack pubblicato sulla tua istanza è scopribile in tutta la rete Tunecamp, non rinchiuso in un singolo sito.
+                    </p>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6">
+                        <div class="bg-white/5 rounded-xl p-4 border border-white/8">
+                            <div class="text-lime-400 mb-2"><i class="fas fa-wave-square"></i></div>
+                            <div class="text-sm font-semibold mb-1">Tag di BPM e tonalità</div>
+                            <div class="text-xs text-text-muted">I sample includono BPM, tonalità e tag per trovare subito ciò che serve</div>
+                        </div>
+                        <div class="bg-white/5 rounded-xl p-4 border border-white/8">
+                            <div class="text-lime-400 mb-2"><i class="fas fa-file-contract"></i></div>
+                            <div class="text-sm font-semibold mb-1">Licenze chiare</div>
+                            <div class="text-xs text-text-muted">CC0, CC-BY, CC-BY-SA o royalty-free — legate al file, non a una pagina web destinata a sparire</div>
+                        </div>
+                        <div class="bg-white/5 rounded-xl p-4 border border-white/8">
+                            <div class="text-lime-400 mb-2"><i class="fas fa-network-wired"></i></div>
+                            <div class="text-sm font-semibold mb-1">Scoperta federata</div>
+                            <div class="text-xs text-text-muted">I pack pubblicati su un'istanza emergono in tutta la rete</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pull quote -->
+        <div class="my-16 text-center">
+            <blockquote class="pull-quote text-3xl md:text-4xl text-transparent bg-clip-text bg-gradient-to-r from-white to-white/60 max-w-2xl mx-auto">
+                "Persone diverse. Stesso problema. <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-pink-400">Nessuno dovrebbe possedere la tua musica tranne te.</span>"
+            </blockquote>
+        </div>
+
+        <!-- CTA -->
+        <div class="max-w-3xl mx-auto bg-gradient-to-b from-primary/10 to-transparent rounded-3xl border border-primary/20 p-10 md:p-14 text-center">
+            <h2 class="font-display text-3xl font-bold mb-4">Pronto ad avviare la tua istanza?</h2>
+            <p class="text-text-muted text-lg mb-8 max-w-xl mx-auto">
+                Che tu sia un artista, un'etichetta, un collezionista o un archivista — Tunecamp è tuo, da gestire a modo tuo.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="run.html" class="inline-flex items-center justify-center gap-2 bg-gradient-to-r from-primary to-purple-500 text-white px-7 py-3.5 rounded-xl font-bold hover:scale-105 transition-all shadow-[0_0_20px_oklch(65%_0.28_290_/_0.35)]">
+                    <i class="fas fa-server"></i> Avvia la tua istanza
+                </a>
+                <a href="manifesto.html" class="inline-flex items-center justify-center gap-2 bg-white/5 border border-white/10 text-white px-7 py-3.5 rounded-xl font-semibold hover:bg-white/10 transition-all">
+                    <i class="fas fa-book-open"></i> Leggi il Manifesto
+                </a>
+                <a href="../index.html" class="inline-flex items-center justify-center gap-2 bg-white/5 border border-white/10 text-white px-7 py-3.5 rounded-xl font-semibold hover:bg-white/10 transition-all">
+                    <i class="fas fa-headphones"></i> Esplora la rete
+                </a>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/10 py-10 px-6 bg-bg-surface-alt/30">
+        <div class="max-w-6xl mx-auto flex flex-col items-center">
+            <nav class="flex gap-8 mb-6 flex-wrap justify-center">
+                <a href="https://scobru.github.io/tunecamp/it/" target="_blank" class="text-text-muted hover:text-white transition-colors text-sm"><i class="fas fa-book mr-2"></i>Documentazione</a>
+                <a href="https://github.com/scobru/tunecamp" class="text-text-muted hover:text-white transition-colors text-sm"><i class="fab fa-github mr-2"></i>GitHub</a>
+                <a href="https://web.telegram.org/a/#-1004480953180" class="text-text-muted hover:text-white transition-colors text-sm" target="_blank"><i class="fab fa-telegram mr-2"></i>Telegram</a>
+                <a href="https://buymeacoffee.com/scobru" class="text-text-muted hover:text-white transition-colors text-sm"><i class="fas fa-mug-hot mr-2"></i>Supporta</a>
+                <a href="legal.html" class="text-text-muted hover:text-white transition-colors text-sm"><i class="fas fa-scale-balanced mr-2"></i>Note legali</a>
+            </nav>
+            <p class="text-sm text-text-muted">Tunecamp è rilasciato sotto licenza MIT. Fatto con ❤️ per la musica indipendente.</p>
+        </div>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,970 @@
+<!doctype html>
+<html lang="it">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tunecamp — Streaming musicale decentralizzato</title>
+    <link rel="icon" type="image/svg+xml" href="../tunecamp.svg" />
+    <meta name="description"
+        content="Server di streaming personale per musicisti indipendenti. Fai self-hosting della tua musica, collegati al Fediverso e condividi con i tuoi fan." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://www.tunecamp.org/it/about.html" />
+    <meta property="og:title" content="Tunecamp — Streaming musicale decentralizzato" />
+    <meta property="og:description" content="Server di streaming personale per musicisti indipendenti. Fai self-hosting della tua musica, collegati al Fediverso e condividi con i tuoi fan." />
+    <meta property="og:image" content="https://www.tunecamp.org/tunecamp.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://www.tunecamp.org/tunecamp.jpg" />
+    <link rel="stylesheet" href="../fonts/fonts.css" />
+    <link rel="stylesheet" href="../vendor/fontawesome/css/all.min.css" />
+    <script src="../vendor/tailwind.js"></script>
+    <link rel="stylesheet" href="../styles.css" />
+    <script src="../theme.js"></script>
+    <style type="text/tailwindcss">
+        @theme {
+        --color-primary: oklch(65% 0.28 290);
+        --color-primary-hover: oklch(75% 0.22 290);
+        --color-bg-base: oklch(10% 0.01 280);
+        --color-bg-surface: oklch(14% 0.01 280);
+        --color-bg-surface-alt: oklch(18% 0.02 280);
+        --color-text-base: oklch(98% 0.005 280);
+        --color-text-muted: oklch(80% 0.02 280);
+        --font-sans: "Inter", sans-serif;
+        --font-display: "Space Grotesk", sans-serif;
+      }
+      body {
+        @apply bg-bg-base text-text-base font-sans antialiased selection:bg-primary/30 overflow-x-hidden;
+      }
+      .glass-card {
+        @apply bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-8 transition-all duration-300 hover:border-primary/50 hover:bg-white/10 hover:-translate-y-2 hover:shadow-[0_10px_40px_oklch(65%_0.28_290_/_0.15)];
+      }
+      .btn-primary {
+        @apply bg-gradient-to-r from-primary to-purple-500 text-white px-8 py-4 rounded-xl font-bold flex items-center justify-center gap-2 transition-all duration-300 hover:scale-105 hover:shadow-[0_0_30px_oklch(65%_0.28_290_/_0.5)];
+      }
+      .btn-secondary {
+        @apply bg-white/5 backdrop-blur-sm border border-white/10 text-white px-8 py-4 rounded-xl font-semibold flex items-center justify-center gap-2 transition-all duration-300 hover:bg-white/10 hover:scale-105 hover:border-white/20;
+      }
+      .tab-btn {
+        @apply px-5 py-2.5 text-sm font-semibold rounded-lg transition-all cursor-pointer;
+      }
+      .tab-btn-active {
+        @apply bg-primary text-white shadow-md;
+      }
+      .tab-btn-inactive {
+        @apply text-text-muted hover:text-white hover:bg-white/5;
+      }
+    </style>
+    <script src="../components/tc-header.js"></script>
+</head>
+
+<body class="min-h-screen flex flex-col relative">
+    <!-- Top Nav -->
+    <tc-header active="about"></tc-header>
+
+    <!-- Ambient Glow -->
+    <div
+        class="absolute top-[-20%] left-1/2 -translate-x-1/2 w-[800px] h-[800px] bg-primary/20 blur-[120px] rounded-full pointer-events-none -z-10">
+    </div>
+
+    <!-- Hero Section -->
+    <section class="pt-32 pb-20 px-6 text-center relative">
+        <div class="max-w-4xl mx-auto flex flex-col items-center">
+            <img src="../tunecamp.svg" alt="Logo Tunecamp"
+                class="w-28 h-28 mb-8 animate-pulse-slow drop-shadow-[0_0_15px_oklch(65%_0.28_290_/_0.5)]" />
+            <h1 class="font-display text-5xl md:text-7xl font-extrabold tracking-tight mb-6 leading-tight">
+                Possiedi la tua
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-primary to-pink-500">Musica</span>
+            </h1>
+            <p class="text-lg md:text-xl text-text-muted max-w-2xl mx-auto mb-12">
+                Il server di streaming open-source per artisti indipendenti.
+                Fai self-hosting della tua libreria, monetizza il tuo lavoro e
+                federati con il resto del mondo.
+            </p>
+
+            <div class="flex flex-col sm:flex-row gap-4 justify-center w-full sm:w-auto mb-16">
+                <a href="https://github.com/scobru/tunecamp" class="btn-primary">
+                    <i class="fab fa-github text-xl"></i> Inizia su GitHub
+                </a>
+                <a href="https://scobru.github.io/tunecamp/it/" target="_blank" class="btn-secondary">
+                    <i class="fas fa-book text-xl"></i> Documentazione
+                </a>
+            </div>
+
+            <div
+                class="bg-black/80 border border-white/10 rounded-xl p-6 text-left font-mono text-sm text-gray-300 shadow-2xl w-full max-w-2xl mx-auto backdrop-blur-xl">
+                <div class="mb-2">
+                    <span class="text-primary mr-2">$</span> git clone
+                    https://github.com/scobru/tunecamp
+                </div>
+                <div class="mb-2">
+                    <span class="text-primary mr-2">$</span> cd tunecamp
+                </div>
+                <div class="mb-2">
+                    <span class="text-primary mr-2">$</span> docker compose up -d
+                    --build
+                </div>
+                <div class="text-green-400 mt-4 opacity-80">
+                    🎶 Tunecamp Server running at http://localhost:1970
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Product Screenshots -->
+    <section class="py-20 px-6 relative" id="preview">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-12">
+                <p class="text-xs font-semibold uppercase tracking-widest text-primary/70 mb-4">Anteprima del prodotto</p>
+                <h2 class="font-display text-4xl md:text-5xl font-bold mb-4">
+                    Una piattaforma musicale completa.<br/>Il tuo server, le tue regole.
+                </h2>
+                <p class="text-text-muted text-lg max-w-2xl mx-auto">
+                    Dalla gestione del catalogo a un player ambient a schermo intero — tutto gira su hardware che controlli tu.
+                </p>
+            </div>
+
+            <!-- Hero screenshot: full-screen player -->
+            <div class="rounded-2xl overflow-hidden border border-white/10 shadow-[0_30px_80px_rgba(0,0,0,0.5)] mb-5 bg-bg-surface">
+                <!-- ⚡ Bolt: Hero images should not be lazy loaded for LCP performance --><img src="../screenshots/tunecamp-player.png"
+                     alt="Player ambient a schermo intero di Tunecamp con copertina dell'album, visualizzatore di forma d'onda e bagliore cromatico dinamico abbinato alla copertina"
+                     class="w-full block" />
+                <div class="px-6 py-4 border-t border-white/10 flex items-center gap-3">
+                    <i class="fas fa-circle text-primary" style="font-size:8px"></i>
+                    <span class="font-semibold text-sm">Player a schermo intero</span>
+                    <span class="text-text-muted text-xs">Bagliore ambient · Visualizzatore waveform · Qualità lossless</span>
+                </div>
+            </div>
+
+            <!-- 3-col screenshots -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="rounded-xl overflow-hidden border border-white/10 bg-bg-surface flex flex-col">
+                    <!-- ⚡ Bolt: Added lazy loading to offscreen images --><img loading="lazy" src="../screenshots/tunecamp-release.webp"
+                         alt="Pagina delle uscite con griglia di copertine e schede filtro per Singoli, Album, Liveset"
+                         class="w-full block flex-1" />
+                    <div class="px-4 py-3 border-t border-white/10 shrink-0">
+                        <div class="font-semibold text-sm">Catalogo e uscite</div>
+                        <div class="text-xs text-text-muted mt-0.5">Pagine artista · Singoli · Album · Liveset</div>
+                    </div>
+                </div>
+                <div class="rounded-xl overflow-hidden border border-white/10 bg-bg-surface flex flex-col">
+                    <img loading="lazy" src="../screenshots/tunecamp-album.png"
+                         alt="Pagina di dettaglio album con tracklist, brani affini e opzioni di acquisto/download"
+                         class="w-full block flex-1" />
+                    <div class="px-4 py-3 border-t border-white/10 shrink-0">
+                        <div class="font-semibold text-sm">Dettaglio uscita</div>
+                        <div class="text-xs text-text-muted mt-0.5">Tracklist · Atmosfere affini · Store diretto</div>
+                    </div>
+                </div>
+                <div class="rounded-xl overflow-hidden border border-white/10 bg-bg-surface flex flex-col">
+                    <img loading="lazy" src="../screenshots/tuencamp-archive.webp"
+                         alt="Archivio privato con 192 album personali di vari artisti tra cui Van Halen e Ryuichi Sakamoto"
+                         class="w-full block flex-1" />
+                    <div class="px-4 py-3 border-t border-white/10 shrink-0">
+                        <div class="font-semibold text-sm">Archivio privato</div>
+                        <div class="text-xs text-text-muted mt-0.5">La tua libreria personale — offline, tua per sempre</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="py-24 px-6 relative" id="features">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="font-display text-4xl md:text-5xl font-bold mb-4">
+                    Tutto ciò che serve per trasmettere
+                </h2>
+                <p class="text-text-muted text-lg max-w-2xl mx-auto">
+                    Tunecamp unisce lo streaming personale alla federazione social, dandoti
+                    il pieno controllo sul tuo catalogo e sulla tua community.
+                </p>
+            </div>
+
+            <!-- Core protocol features -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-5">
+                <div class="glass-card group">
+                    <div
+                        class="w-14 h-14 bg-white/5 rounded-xl flex items-center justify-center text-2xl text-primary mb-6 group-hover:scale-110 group-hover:bg-primary/20 transition-all duration-300">
+                        <i class="fas fa-network-wired"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 font-display">ActivityPub</h3>
+                    <p class="text-text-muted text-sm leading-relaxed">
+                        Collegati a Mastodon e al Fediverso. I fan possono seguire il tuo
+                        profilo artista direttamente dalla loro app social preferita.
+                    </p>
+                </div>
+                <div class="glass-card group">
+                    <div
+                        class="w-14 h-14 bg-white/5 rounded-xl flex items-center justify-center text-2xl text-primary mb-6 group-hover:scale-110 group-hover:bg-primary/20 transition-all duration-300">
+                        <i class="fas fa-mobile-screen"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 font-display">Subsonic API</h3>
+                    <p class="text-text-muted text-sm leading-relaxed">
+                        Ascolta la tua musica in mobilità. Compatibile con DSub, Symfonium,
+                        Amuse e decine di altri client mobile.
+                    </p>
+                </div>
+                <div class="glass-card group">
+                    <div
+                        class="w-14 h-14 bg-white/5 rounded-xl flex items-center justify-center text-2xl text-primary mb-6 group-hover:scale-110 group-hover:bg-primary/20 transition-all duration-300">
+                        <i class="fas fa-share-nodes"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 font-display">Federato</h3>
+                    <p class="text-text-muted text-sm leading-relaxed">
+                        Basato su standard aperti — ActivityPub e federazione HTTP.
+                        Le istanze si scoprono a vicenda e condividono i cataloghi lungo
+                        tutta la rete.
+                    </p>
+                </div>
+                <a href="../player.html" class="glass-card group hover:border-emerald-400/50 transition-all">
+                    <div
+                        class="w-14 h-14 bg-white/5 rounded-xl flex items-center justify-center text-2xl text-emerald-400 mb-6 group-hover:scale-110 group-hover:bg-emerald-400/20 transition-all duration-300">
+                        <i class="fa-solid fa-rotate"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-3 font-display text-white">La tua libreria, ovunque</h3>
+                    <p class="text-text-muted text-sm leading-relaxed">
+                        Accedi al player della community con il tuo account di istanza e porta preferiti, album, artisti e playlist su ogni dispositivo.
+                    </p>
+                </a>
+            </div>
+            <!-- Additional features -->
+            <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 pt-5 border-t border-white/10">
+                <div class="bg-white/5 border border-white/10 rounded-xl p-5 hover:border-primary/40 transition-all">
+                    <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center text-xl text-primary mb-3">
+                        <i class="fas fa-water"></i>
+                    </div>
+                    <h3 class="text-base font-bold mb-1.5 font-display">Forme d'onda</h3>
+                    <p class="text-text-muted text-xs leading-relaxed">Waveform generate automaticamente per ogni brano.</p>
+                </div>
+                <div class="bg-white/5 border border-white/10 rounded-xl p-5 hover:border-primary/40 transition-all">
+                    <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center text-xl text-primary mb-3">
+                        <i class="fas fa-box-open"></i>
+                    </div>
+                    <h3 class="text-base font-bold mb-1.5 font-display">Distribuzione</h3>
+                    <p class="text-text-muted text-xs leading-relaxed">Gratuita, offerta libera o con codici di sblocco.</p>
+                </div>
+                <div class="bg-white/5 border border-white/10 rounded-xl p-5 hover:border-primary/40 transition-all">
+                    <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center text-xl text-primary mb-3">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h3 class="text-base font-bold mb-1.5 font-display">AI</h3>
+                    <p class="text-text-muted text-xs leading-relaxed">Riconoscimento automatico degli album e arricchimento dei metadati.</p>
+                </div>
+                <div class="bg-white/5 border border-white/10 rounded-xl p-5 hover:border-primary/40 transition-all">
+                    <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center text-xl text-primary mb-3">
+                        <i class="fas fa-wallet"></i>
+                    </div>
+                    <h3 class="text-base font-bold mb-1.5 font-display">Monetizzazione</h3>
+                    <p class="text-text-muted text-xs leading-relaxed">Stripe — vendi direttamente, senza intermediari.</p>
+                </div>
+                <div class="bg-white/5 border border-white/10 rounded-xl p-5 hover:border-primary/40 transition-all">
+                    <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center text-xl text-primary mb-3">
+                        <i class="fas fa-palette"></i>
+                    </div>
+                    <h3 class="text-base font-bold mb-1.5 font-display">UI moderna</h3>
+                    <p class="text-text-muted text-xs leading-relaxed">Dashboard curata e responsive per te e per i tuoi fan.</p>
+                </div>
+                <div class="bg-white/5 border border-white/10 rounded-xl p-5 hover:border-primary/40 transition-all">
+                    <div class="w-10 h-10 bg-white/5 rounded-lg flex items-center justify-center text-xl text-primary mb-3">
+                        <i class="fas fa-people-group"></i>
+                    </div>
+                    <h3 class="text-base font-bold mb-1.5 font-display">Collab</h3>
+                    <p class="text-text-muted text-xs leading-relaxed">Più artisti lavorano insieme a un brano — stem condivisi e cronologia versioni.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Network Architecture Section -->
+    <section class="py-24 px-6 relative overflow-hidden" id="network-architecture">
+        <!-- Ambient glow for this section -->
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-purple-600/10 blur-[130px] rounded-full pointer-events-none -z-10"></div>
+        
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-8">
+                <p class="text-xs font-semibold uppercase tracking-widest text-primary/70 mb-4">Architettura di rete</p>
+                <h2 class="font-display text-4xl md:text-5xl font-bold mb-4">
+                    Come funziona TuneCamp?
+                </h2>
+                <p class="text-text-muted text-lg max-w-2xl mx-auto">
+                    TuneCamp non è una piattaforma centralizzata, ma una rete distribuita di nodi sovrani. Esplora le connessioni che alimentano la rete.
+                </p>
+                <div class="mt-6">
+                    <a href="../network-graph.html" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary/10 border border-primary/30 text-primary font-semibold text-sm hover:bg-primary/20 transition-all">
+                        <i class="fas fa-circle-nodes"></i> Vedi il grafo live della rete
+                        <i class="fas fa-arrow-right text-xs"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Tab Selector -->
+            <div class="flex justify-center mb-12 relative z-10">
+                <div class="bg-white/5 border border-white/10 p-1.5 rounded-xl flex gap-2">
+                    <button onclick="switchNetworkTab('instance-focus')" id="tab-btn-instance" class="tab-btn tab-btn-active">
+                        <i class="fas fa-server mr-2"></i>Singola istanza
+                    </button>
+                    <button onclick="switchNetworkTab('network-focus')" id="tab-btn-network" class="tab-btn tab-btn-inactive">
+                        <i class="fas fa-globe mr-2"></i>Rete globale (Aggregazione)
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                <!-- Left Column: Info card -->
+                <div class="lg:col-span-5 space-y-6">
+                    <div class="glass-card bg-white/5 border border-white/10 rounded-2xl p-6 md:p-8 hover:border-primary/30 transition-all duration-300">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div id="info-icon-container" class="w-12 h-12 rounded-xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary text-xl transition-colors duration-300">
+                                <i id="info-icon" class="fas fa-server"></i>
+                            </div>
+                            <div>
+                                <span id="info-tag" class="inline-block text-[0.65rem] font-semibold uppercase tracking-widest px-2 py-0.5 rounded-full border border-primary/30 bg-primary/10 text-primary transition-colors duration-300">Protocollo core</span>
+                                <h3 id="info-title" class="font-display text-xl font-bold text-white mt-1">La tua istanza (Server)</h3>
+                            </div>
+                        </div>
+                        <p id="info-desc" class="text-text-muted text-sm leading-relaxed min-h-[160px] transition-opacity duration-200">
+                            L'istanza è il cuore del tuo nodo TuneCamp. È un server web autonomo che ospita la tua musica, gestisce il database locale, genera le forme d'onda, supporta le vendite dirette e comunica con gli altri servizi della rete. La possiedi e la controlli al 100%.
+                        </p>
+                    </div>
+
+                    <!-- Interactive interactive tips -->
+                    <div class="p-4 bg-white/3 border border-white/5 rounded-xl text-xs text-text-muted flex items-center gap-3">
+                        <i class="fas fa-info-circle text-primary text-sm shrink-0"></i>
+                        <span>Passa il mouse o tocca i diversi nodi nel diagramma a destra per esplorare come fluiscono i dati nella rete TuneCamp.</span>
+                    </div>
+                </div>
+
+                <!-- Right Column: Interactive Node Graph -->
+                <div class="lg:col-span-7 flex justify-center relative select-none min-h-[450px] w-full">
+                    
+                    <!-- GRAPH 1: Single Instance Focus -->
+                    <div id="container-instance-focus" class="w-full max-w-[500px] aspect-square relative flex items-center justify-center transition-all duration-300">
+                        <!-- Connecting SVG lines using absolute positioning -->
+                        <svg class="absolute inset-0 w-full h-full pointer-events-none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Lines from center (x: 50%, y: 50%) to outer nodes -->
+                            <!-- Listeners (Top-Right: x:85%, y:15%) -->
+                            <line id="line-listeners" x1="50%" y1="50%" x2="85%" y2="15%" stroke="rgba(255,255,255,0.15)" stroke-width="2" class="transition-all duration-300"></line>
+                            <!-- Mobile App (Bottom-Left: x:15%, y:85%) -->
+                            <line id="line-mobile" x1="50%" y1="50%" x2="15%" y2="85%" stroke="rgba(255,255,255,0.15)" stroke-width="2" class="transition-all duration-300"></line>
+                            <!-- Fediverse (Bottom-Right: x:85%, y:85%) -->
+                            <line id="line-fediverse" x1="50%" y1="50%" x2="85%" y2="85%" stroke="rgba(255,255,255,0.15)" stroke-width="2" class="transition-all duration-300"></line>
+                            <!-- Gossip Network (Right Center: x:90%, y:50%) -->
+                            <line id="line-gossip" x1="50%" y1="50%" x2="90%" y2="50%" stroke="rgba(255,255,255,0.15)" stroke-width="2" class="transition-all duration-300"></line>
+                        </svg>
+
+                        <!-- Outer Glow Effect for active connections -->
+                        <div id="glow-pulse" class="absolute w-24 h-24 bg-primary/20 rounded-full blur-xl pointer-events-none transition-all duration-500 scale-0"></div>
+
+                        <!-- Central Node: TuneCamp Instance -->
+                        <div id="node-instance" class="absolute z-10 w-24 h-24 rounded-full bg-gradient-to-br from-primary to-purple-600 border border-primary/40 flex flex-col items-center justify-center shadow-[0_0_30px_oklch(65%_0.28_290_/_0.3)] cursor-pointer transition-all duration-300 hover:scale-105" onclick="selectNode('instance')">
+                            <div class="text-3xl text-white mb-1"><i class="fas fa-server"></i></div>
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-white text-center leading-none">Istanza</span>
+                        </div>
+
+                        <!-- Outer Node 2: Listeners / Web Player (Top Right) -->
+                        <div id="node-listeners" class="absolute top-[5%] right-[5%] z-10 w-20 h-20 rounded-2xl bg-bg-surface border border-white/10 flex flex-col items-center justify-center cursor-pointer transition-all duration-300 hover:border-primary/40" onclick="selectNode('listeners')">
+                            <div class="text-2xl text-text-muted mb-1 transition-colors"><i class="fas fa-users"></i></div>
+                            <span class="text-[9px] font-semibold text-text-muted text-center leading-none px-1">Web Player</span>
+                        </div>
+
+                        <!-- Outer Node 3: Mobile Client / Subsonic API (Bottom Left) -->
+                        <div id="node-mobile" class="absolute bottom-[5%] left-[5%] z-10 w-20 h-20 rounded-2xl bg-bg-surface border border-white/10 flex flex-col items-center justify-center cursor-pointer transition-all duration-300 hover:border-primary/40" onclick="selectNode('mobile')">
+                            <div class="text-2xl text-text-muted mb-1 transition-colors"><i class="fas fa-mobile-screen"></i></div>
+                            <span class="text-[9px] font-semibold text-text-muted text-center leading-none px-1">API Mobile</span>
+                        </div>
+
+                        <!-- Outer Node 4: Fediverse / ActivityPub (Bottom Right) -->
+                        <div id="node-fediverse" class="absolute bottom-[5%] right-[5%] z-10 w-20 h-20 rounded-2xl bg-bg-surface border border-white/10 flex flex-col items-center justify-center cursor-pointer transition-all duration-300 hover:border-primary/40" onclick="selectNode('fediverse')">
+                            <div class="text-2xl text-text-muted mb-1 transition-colors"><i class="fab fa-mastodon"></i></div>
+                            <span class="text-[9px] font-semibold text-text-muted text-center leading-none px-1">Fediverso</span>
+                        </div>
+
+                        <!-- Outer Node 5: Gossip Network (Right Center) -->
+                        <div id="node-gossip" class="absolute right-[2%] top-[40%] z-10 w-20 h-20 rounded-2xl bg-bg-surface border border-white/10 flex flex-col items-center justify-center cursor-pointer transition-all duration-300 hover:border-primary/40" onclick="selectNode('gossip')">
+                            <div class="text-2xl text-text-muted mb-1 transition-colors"><i class="fas fa-share-nodes"></i></div>
+                            <span class="text-[9px] font-semibold text-text-muted text-center leading-none px-1">Gossip P2P</span>
+                        </div>
+                    </div>
+
+                    <!-- GRAPH 2: Global Network Aggregation (Hidden by default) -->
+                    <div id="container-network-focus" class="w-full max-w-[500px] aspect-square relative flex items-center justify-center transition-all duration-300 hidden opacity-0">
+                        <!-- Connecting SVG lines -->
+                        <svg class="absolute inset-0 w-full h-full pointer-events-none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- Hub (Center: 50%, 50%) to Instances -->
+                            <!-- Instance A (Top-Left: 25%, 25%) -->
+                            <line id="line-net-hub-a" x1="50%" y1="50%" x2="25%" y2="25%" stroke="rgba(255,255,255,0.15)" stroke-width="2" class="transition-all duration-300"></line>
+                            <!-- Instance B (Top-Right: 75%, 25%) -->
+                            <line id="line-net-hub-b" x1="50%" y1="50%" x2="75%" y2="25%" stroke="rgba(255,255,255,0.15)" stroke-width="2" class="transition-all duration-300"></line>
+                            <!-- Instance C (Bottom-Center: 50%, 75%) -->
+                            <line id="line-net-hub-c" x1="50%" y1="50%" x2="50%" y2="75%" stroke="rgba(255,255,255,0.15)" stroke-width="2" class="transition-all duration-300"></line>
+
+                            <!-- Instance-to-instance federation mesh (gossip discovery + catalog exchange) -->
+                            <line id="line-net-fed-ab" x1="25%" y1="25%" x2="75%" y2="25%" stroke="rgba(129,140,248,0.28)" stroke-width="1.5" stroke-dasharray="3,4" class="transition-all duration-300"></line>
+                            <line id="line-net-fed-bc" x1="75%" y1="25%" x2="50%" y2="75%" stroke="rgba(129,140,248,0.28)" stroke-width="1.5" stroke-dasharray="3,4" class="transition-all duration-300"></line>
+                            <line id="line-net-fed-ac" x1="25%" y1="25%" x2="50%" y2="75%" stroke="rgba(129,140,248,0.28)" stroke-width="1.5" stroke-dasharray="3,4" class="transition-all duration-300"></line>
+
+
+                            <!-- Listener/Player (Right-Center: 82%, 60%) to Instances (Audio streams directly) -->
+                            <line id="line-net-stream-a" x1="82%" y1="60%" x2="25%" y2="25%" stroke="rgba(255,255,255,0.15)" stroke-width="2" stroke-dasharray="5,5" class="transition-all duration-300"></line>
+                            <line id="line-net-stream-b" x1="82%" y1="60%" x2="75%" y2="25%" stroke="rgba(255,255,255,0.15)" stroke-width="2" stroke-dasharray="5,5" class="transition-all duration-300"></line>
+                            <line id="line-net-stream-c" x1="82%" y1="60%" x2="50%" y2="75%" stroke="rgba(255,255,255,0.15)" stroke-width="2" stroke-dasharray="5,5" class="transition-all duration-300"></line>
+                        </svg>
+
+                        <!-- Outer Glow Effect for active connections -->
+                        <div id="glow-pulse-net" class="absolute w-20 h-20 bg-primary/20 rounded-full blur-xl pointer-events-none transition-all duration-500 scale-0"></div>
+
+                        <!-- Central Hub Node: tunecamp.org -->
+                        <div id="node-net-hub" class="absolute z-10 w-22 h-22 rounded-full bg-gradient-to-br from-primary to-pink-500 border border-primary/40 flex flex-col items-center justify-center shadow-[0_0_30px_oklch(65%_0.28_290_/_0.3)] cursor-pointer transition-all duration-300 hover:scale-105" onclick="selectNetNode('hub')">
+                            <div class="text-2xl text-white mb-1"><i class="fas fa-globe"></i></div>
+                            <span class="text-[9px] font-bold uppercase tracking-wider text-white text-center leading-none px-1">tunecamp.org</span>
+                        </div>
+
+                        <!-- Instance A (Top Left) -->
+                        <div id="node-net-inst-a" class="absolute top-[20%] left-[20%] z-10 w-16 h-16 rounded-xl bg-bg-surface border border-white/10 flex flex-col items-center justify-center cursor-pointer transition-all duration-300 hover:border-primary/40" onclick="selectNetNode('inst_a')">
+                            <div class="text-xl text-text-muted mb-0.5"><i class="fas fa-server"></i></div>
+                            <span class="text-[8px] font-semibold text-text-muted text-center leading-tight">Istanza A</span>
+                        </div>
+
+                        <!-- Instance B (Top Right) -->
+                        <div id="node-net-inst-b" class="absolute top-[20%] right-[20%] z-10 w-16 h-16 rounded-xl bg-bg-surface border border-white/10 flex flex-col items-center justify-center cursor-pointer transition-all duration-300 hover:border-primary/40" onclick="selectNetNode('inst_b')">
+                            <div class="text-xl text-text-muted mb-0.5"><i class="fas fa-server"></i></div>
+                            <span class="text-[8px] font-semibold text-text-muted text-center leading-tight">Istanza B</span>
+                        </div>
+
+                        <!-- Instance C (Bottom Center) -->
+                        <div id="node-net-inst-c" class="absolute bottom-[20%] left-[42%] z-10 w-16 h-16 rounded-xl bg-bg-surface border border-white/10 flex flex-col items-center justify-center cursor-pointer transition-all duration-300 hover:border-primary/40" onclick="selectNetNode('inst_c')">
+                            <div class="text-xl text-text-muted mb-0.5"><i class="fas fa-server"></i></div>
+                            <span class="text-[8px] font-semibold text-text-muted text-center leading-tight">Istanza C</span>
+                        </div>
+
+                        <!-- Global Player / listener (Right Center) -->
+                        <div id="node-net-player" class="absolute right-[5%] top-[50%] z-10 w-18 h-18 rounded-2xl bg-bg-surface border border-white/10 flex flex-col items-center justify-center cursor-pointer transition-all duration-300 hover:border-green-400/40" onclick="selectNetNode('player')">
+                            <div class="text-2xl text-text-muted mb-0.5"><i class="fas fa-headphones"></i></div>
+                            <span class="text-[8px] font-semibold text-text-muted text-center leading-none px-1">Ascoltatore</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Script for Network Architecture Interactive Elements -->
+    <script>
+        const nodesData = {
+            instance: {
+                title: "La tua istanza (Server)",
+                tag: "Protocollo core",
+                icon: "fa-server",
+                iconColor: "text-primary",
+                desc: "L'istanza è il cuore del tuo nodo TuneCamp. È un server web autonomo che ospita la tua musica, gestisce il database locale, genera le forme d'onda, supporta le vendite dirette tramite Stripe e comunica con gli altri servizi della rete. La possiedi e la controlli al 100%.",
+                color: "oklch(65% 0.28 290)"
+            },
+            listeners: {
+                title: "Ascoltatori e fan (Web Player)",
+                tag: "Streaming web diretto",
+                icon: "fa-users",
+                iconColor: "text-green-400",
+                desc: "I fan si collegano al tuo sito per ascoltare i brani in streaming lossless o in alta fedeltà, esplorare il catalogo e acquistare download o tracce protette da codici di sblocco. Non ci sono intermediari tra te e il tuo pubblico, e i pagamenti arrivano direttamente sul tuo account Stripe.",
+                color: "#4ade80"
+            },
+            mobile: {
+                title: "App mobile (Subsonic API)",
+                tag: "Compatibilità universale",
+                icon: "fa-mobile-screen",
+                iconColor: "text-blue-400",
+                desc: "L'istanza TuneCamp implementa lo standard Subsonic API. Puoi ascoltare la tua collezione musicale in mobilità usando decine di app smartphone compatibili come DSub, Symfonium, Amuse o Ultrasonic, con supporto a cache offline e playlist sincronizzate.",
+                color: "#60a5fa"
+            },
+            fediverse: {
+                title: "Connessione al Fediverso",
+                tag: "Social network decentralizzato",
+                icon: "fa-mastodon",
+                iconColor: "text-pink-400",
+                desc: "TuneCamp implementa il protocollo ActivityPub, integrandosi nativamente nel Fediverso. La tua istanza genera un profilo social che può essere seguito da piattaforme come Mastodon, Pleroma o Pixelfed. Quando carichi un nuovo brano o un post, i tuoi follower ricevono aggiornamenti automatici direttamente nel loro feed.",
+                color: "#f472b6"
+            },
+            gossip: {
+                title: "Rete Gossip Peer-to-Peer",
+                tag: "Scoperta decentralizzata",
+                icon: "fa-share-nodes",
+                iconColor: "text-indigo-400",
+                desc: "Le istanze TuneCamp nel mondo si scoprono a vicenda e scambiano informazioni sui cataloghi usando un protocollo HTTP Gossip. Questo consente di costruire directory organiche e decentralizzate (come la pagina Esplora sul sito globale) senza bisogno di un registro centrale.",
+                color: "#818cf8"
+            }
+        };
+
+        const networkNodesData = {
+            hub: {
+                title: "tunecamp.org (Esplora e Player)",
+                tag: "Aggregatore di indici",
+                icon: "fa-globe",
+                iconColor: "text-primary",
+                desc: "Il sito principale tunecamp.org funge da directory globale. Esplora la federazione lato server (con cache edge) per scoprire istanze pubbliche e nodi seed, poi aggrega i metadati dei loro cataloghi pubblici in un unico indice. Nota fondamentale: tunecamp.org non archivia né ospita alcun file audio sui propri server.",
+                color: "oklch(65% 0.28 290)"
+            },
+            inst_a: {
+                title: "Istanze indipendenti",
+                tag: "Server sovrani",
+                icon: "fa-server",
+                iconColor: "text-indigo-400",
+                desc: "Ogni artista o etichetta gestisce il proprio server TuneCamp indipendente. Le istanze si federano anche direttamente tra loro — scoprendosi a vicenda e scambiando cataloghi pubblici — così una ricerca su un'istanza può trovare e riprodurre brani pubblici ospitati su un'altra.",
+                color: "#818cf8"
+            },
+            inst_b: {
+                title: "Istanze indipendenti",
+                tag: "Server sovrani",
+                icon: "fa-server",
+                iconColor: "text-violet-400",
+                desc: "Ogni artista o etichetta gestisce il proprio server TuneCamp indipendente. Le istanze si federano anche direttamente tra loro — scoprendosi a vicenda e scambiando cataloghi pubblici — così una ricerca su un'istanza può trovare e riprodurre brani pubblici ospitati su un'altra.",
+                color: "oklch(75% 0.22 290)"
+            },
+            inst_c: {
+                title: "Istanze indipendenti",
+                tag: "Server sovrani",
+                icon: "fa-server",
+                iconColor: "text-fuchsia-400",
+                desc: "Ogni artista o etichetta gestisce il proprio server TuneCamp indipendente. Le istanze si federano anche direttamente tra loro — scoprendosi a vicenda e scambiando cataloghi pubblici — così una ricerca su un'istanza può trovare e riprodurre brani pubblici ospitati su un'altra.",
+                color: "#e879f9"
+            },
+            player: {
+                title: "Ascoltatore globale (Streaming diretto)",
+                tag: "Vera distribuzione P2P",
+                icon: "fa-headphones",
+                iconColor: "text-green-400",
+                desc: "Quando fai clic su 'Play' nella directory globale su tunecamp.org, il flusso audio viene richiesto direttamente al server dell'artista (Istanza A, B o C). Lo streaming aggira completamente tunecamp.org, garantendo alta velocità, piena privacy e zero costi di banda centralizzati.",
+                color: "#4ade80"
+            }
+        };
+
+        let activeNodeKey = 'instance';
+
+        function selectNode(key) {
+            if (!nodesData[key]) return;
+            activeNodeKey = key;
+            const data = nodesData[key];
+
+            // 1. Update Info Card
+            const infoIcon = document.getElementById('info-icon');
+            const infoIconContainer = document.getElementById('info-icon-container');
+            const infoTag = document.getElementById('info-tag');
+            const infoTitle = document.getElementById('info-title');
+            const infoDesc = document.getElementById('info-desc');
+
+            // Apply transition classes
+            infoDesc.style.opacity = '0';
+            setTimeout(() => {
+                infoIcon.className = `fas ${data.icon} ${data.iconColor}`;
+                infoIconContainer.style.borderColor = `${data.color}40`;
+                infoIconContainer.style.backgroundColor = `${data.color}15`;
+                infoTag.innerText = data.tag;
+                infoTag.style.color = data.color;
+                infoTag.style.borderColor = `${data.color}30`;
+                infoTag.style.backgroundColor = `${data.color}10`;
+                infoTitle.innerText = data.title;
+                infoDesc.innerText = data.desc;
+                infoDesc.style.opacity = '1';
+            }, 150);
+
+            // 2. Update Node Highlights
+            const nodeKeys = Object.keys(nodesData);
+            nodeKeys.forEach(k => {
+                const nodeEl = document.getElementById(`node-${k}`);
+                const iconEl = nodeEl.querySelector('i');
+                const textEl = nodeEl.querySelector('span');
+
+                if (k === key) {
+                    if (k === 'instance') {
+                        nodeEl.style.transform = 'scale(1.08)';
+                        nodeEl.style.boxShadow = `0 0 40px ${data.color}60`;
+                    } else {
+                        nodeEl.style.transform = 'scale(1.08)';
+                        nodeEl.style.borderColor = data.color;
+                        nodeEl.style.boxShadow = `0 0 30px ${data.color}30`;
+                        nodeEl.style.backgroundColor = `${data.color}08`;
+                        if (iconEl) iconEl.className = `fas ${nodesData[k].icon} ${data.iconColor}`;
+                        if (textEl) {
+                            textEl.classList.remove('text-text-muted');
+                            textEl.classList.add('text-white');
+                        }
+                    }
+                } else {
+                    if (k === 'instance') {
+                        nodeEl.style.transform = 'scale(1)';
+                        nodeEl.style.boxShadow = `0 0 20px ${nodesData[k].color}20`;
+                    } else {
+                        nodeEl.style.transform = 'scale(1)';
+                        nodeEl.style.borderColor = 'rgba(255,255,255,0.1)';
+                        nodeEl.style.boxShadow = 'none';
+                        nodeEl.style.backgroundColor = 'rgba(255,255,255,0.05)';
+                        if (iconEl) iconEl.className = `fas ${nodesData[k].icon} text-text-muted`;
+                        if (textEl) {
+                            textEl.classList.add('text-text-muted');
+                            textEl.classList.remove('text-white');
+                        }
+                    }
+                }
+            });
+
+            // 3. Highlight SVG connection lines
+            nodeKeys.forEach(k => {
+                if (k === 'instance') return;
+                const lineEl = document.getElementById(`line-${k}`);
+                if (!lineEl) return;
+                if (k === key) {
+                    lineEl.setAttribute('stroke', data.color);
+                    lineEl.setAttribute('stroke-width', '3');
+                    lineEl.style.strokeDasharray = 'none';
+                } else {
+                    lineEl.setAttribute('stroke', 'rgba(255,255,255,0.15)');
+                    lineEl.setAttribute('stroke-width', '2');
+                }
+            });
+
+            // 4. Update backdrop glow position & color
+            const glowPulse = document.getElementById('glow-pulse');
+            if (key === 'instance') {
+                glowPulse.style.transform = 'scale(0)';
+            } else {
+                glowPulse.style.backgroundColor = `${data.color}20`;
+                // Calculate position relative to center
+                const positions = {
+                    listeners: { top: '15%', left: '85%' },
+                    mobile: { top: '85%', left: '15%' },
+                    fediverse: { top: '85%', left: '85%' },
+                    gossip: { top: '50%', left: '90%' }
+                };
+                glowPulse.style.top = `calc(${positions[key].top} - 2rem)`;
+                glowPulse.style.left = `calc(${positions[key].left} - 2rem)`;
+                glowPulse.style.transform = 'scale(1.5)';
+            }
+        }
+
+        function selectNetNode(key) {
+            if (!networkNodesData[key]) return;
+            const data = networkNodesData[key];
+
+            // 1. Update Info Card
+            const infoIcon = document.getElementById('info-icon');
+            const infoIconContainer = document.getElementById('info-icon-container');
+            const infoTag = document.getElementById('info-tag');
+            const infoTitle = document.getElementById('info-title');
+            const infoDesc = document.getElementById('info-desc');
+
+            infoDesc.style.opacity = '0';
+            setTimeout(() => {
+                infoIcon.className = `fas ${data.icon} ${data.iconColor}`;
+                infoIconContainer.style.borderColor = `${data.color}40`;
+                infoIconContainer.style.backgroundColor = `${data.color}15`;
+                infoTag.innerText = data.tag;
+                infoTag.style.color = data.color;
+                infoTag.style.borderColor = `${data.color}30`;
+                infoTag.style.backgroundColor = `${data.color}10`;
+                infoTitle.innerText = data.title;
+                infoDesc.innerText = data.desc;
+                infoDesc.style.opacity = '1';
+            }, 150);
+
+            // 2. Update Node Highlights
+            const nodeKeys = Object.keys(networkNodesData);
+            nodeKeys.forEach(k => {
+                const nodeEl = document.getElementById(`node-net-${k.replace('_', '-')}`);
+                if (!nodeEl) return;
+                const iconEl = nodeEl.querySelector('i');
+                const textEl = nodeEl.querySelector('span');
+
+                if (k === key) {
+                    nodeEl.style.transform = 'scale(1.08)';
+                    nodeEl.style.borderColor = data.color;
+                    nodeEl.style.boxShadow = `0 0 30px ${data.color}30`;
+                    nodeEl.style.backgroundColor = `${data.color}08`;
+                    if (k === 'hub') {
+                        nodeEl.style.boxShadow = `0 0 40px ${data.color}60`;
+                    }
+                    if (iconEl) iconEl.className = `fas ${networkNodesData[k].icon} ${data.iconColor}`;
+                    if (textEl) {
+                        textEl.classList.remove('text-text-muted');
+                        textEl.classList.add('text-white');
+                    }
+                } else {
+                    nodeEl.style.transform = 'scale(1)';
+                    nodeEl.style.borderColor = 'rgba(255,255,255,0.1)';
+                    nodeEl.style.boxShadow = 'none';
+                    nodeEl.style.backgroundColor = 'rgba(255,255,255,0.05)';
+                    if (iconEl) iconEl.className = `fas ${networkNodesData[k].icon} text-text-muted`;
+                    if (textEl) {
+                        textEl.classList.add('text-text-muted');
+                        textEl.classList.remove('text-white');
+                    }
+                }
+            });
+
+            // 3. Highlight SVG connection lines
+            const allLines = [
+                'net-hub-a', 'net-hub-b', 'net-hub-c',
+                'net-stream-a', 'net-stream-b', 'net-stream-c'
+            ];
+
+            allLines.forEach(l => {
+                const lineEl = document.getElementById(`line-${l}`);
+                if (!lineEl) return;
+
+                // Reset styles
+                lineEl.setAttribute('stroke', 'rgba(255,255,255,0.15)');
+                lineEl.setAttribute('stroke-width', '2');
+                lineEl.classList.remove('animate-dash-flow');
+
+                if (l.startsWith('net-stream-')) {
+                    lineEl.setAttribute('stroke-dasharray', '5,5');
+                } else {
+                    lineEl.removeAttribute('stroke-dasharray');
+                }
+
+                // Check active state
+                let shouldHighlight = false;
+                let isFlow = false;
+
+                if (key === 'hub' && l.startsWith('net-hub-')) {
+                    shouldHighlight = true;
+                } else if (key === 'inst_a' && l === 'net-hub-a') {
+                    shouldHighlight = true;
+                } else if (key === 'inst_c' && l === 'net-hub-c') {
+                    shouldHighlight = true;
+                } else if (key === 'player' && l.startsWith('net-stream-')) {
+                    shouldHighlight = true;
+                    isFlow = true;
+                }
+
+                if (shouldHighlight) {
+                    lineEl.setAttribute('stroke', data.color);
+                    lineEl.setAttribute('stroke-width', '3');
+                    if (isFlow) {
+                        lineEl.classList.add('animate-dash-flow');
+                    } else {
+                        lineEl.removeAttribute('stroke-dasharray');
+                    }
+                }
+            });
+
+            // 4. Position backdrop glow
+            const glowPulseNet = document.getElementById('glow-pulse-net');
+            if (key === 'hub') {
+                glowPulseNet.style.transform = 'scale(0)';
+            } else {
+                glowPulseNet.style.backgroundColor = `${data.color}20`;
+                const positions = {
+                    inst_a: { top: '20%', left: '20%' },
+                    inst_b: { top: '20%', left: '80%' },
+                    inst_c: { top: '80%', left: '50%' },
+                    player: { top: '50%', left: '85%' }
+                };
+                const pos = positions[key];
+                glowPulseNet.style.top = `calc(${pos.top} - 1.5rem)`;
+                glowPulseNet.style.left = `calc(${pos.left} - 1.5rem)`;
+                glowPulseNet.style.transform = 'scale(1.5)';
+            }
+        }
+
+        function switchNetworkTab(tabKey) {
+            const containerInstance = document.getElementById('container-instance-focus');
+            const containerNetwork = document.getElementById('container-network-focus');
+            const btnInstance = document.getElementById('tab-btn-instance');
+            const btnNetwork = document.getElementById('tab-btn-network');
+
+            if (tabKey === 'instance-focus') {
+                // Set active button styles
+                btnInstance.classList.add('tab-btn-active');
+                btnInstance.classList.remove('tab-btn-inactive');
+                btnNetwork.classList.add('tab-btn-inactive');
+                btnNetwork.classList.remove('tab-btn-active');
+
+                // Fade transitions
+                containerNetwork.style.opacity = '0';
+                setTimeout(() => {
+                    containerNetwork.classList.add('hidden');
+                    containerInstance.classList.remove('hidden');
+                    setTimeout(() => {
+                        containerInstance.style.opacity = '1';
+                        containerInstance.classList.remove('opacity-0');
+                        selectNode('instance');
+                    }, 50);
+                }, 300);
+
+            } else {
+                // Set active button styles
+                btnNetwork.classList.add('tab-btn-active');
+                btnNetwork.classList.remove('tab-btn-inactive');
+                btnInstance.classList.add('tab-btn-inactive');
+                btnInstance.classList.remove('tab-btn-active');
+
+                // Fade transitions
+                containerInstance.style.opacity = '0';
+                setTimeout(() => {
+                    containerInstance.classList.add('hidden');
+                    containerNetwork.classList.remove('hidden');
+                    setTimeout(() => {
+                        containerNetwork.style.opacity = '1';
+                        containerNetwork.classList.remove('opacity-0');
+                        selectNetNode('hub');
+                    }, 50);
+                }, 300);
+            }
+        }
+
+        // Add dynamic CSS styles for nodes transition and dash animations
+        (function() {
+            const style = document.createElement('style');
+            style.textContent = `
+                #info-desc {
+                    transition: opacity 0.2s ease-in-out;
+                }
+                @keyframes dash-flow {
+                    to {
+                        stroke-dashoffset: -20;
+                    }
+                }
+                .animate-dash-flow {
+                    stroke-dasharray: 6,6;
+                    animation: dash-flow 0.8s linear infinite;
+                }
+            `;
+            document.head.appendChild(style);
+            
+            // Set initial state
+            setTimeout(() => {
+                selectNode('instance');
+            }, 100);
+        })();
+
+        // Touch support and hover bindings
+        document.addEventListener('DOMContentLoaded', () => {
+            const keys = ['instance', 'listeners', 'mobile', 'fediverse', 'gossip'];
+            keys.forEach(k => {
+                const el = document.getElementById(`node-${k}`);
+                if (el) {
+                    el.addEventListener('mouseenter', () => selectNode(k));
+                }
+            });
+
+            const netKeys = ['hub', 'inst_a', 'inst_b', 'inst_c', 'player'];
+            netKeys.forEach(k => {
+                const el = document.getElementById(`node-net-${k.replace('_', '-')}`);
+                if (el) {
+                    el.addEventListener('mouseenter', () => selectNetNode(k));
+                }
+            });
+        });
+    </script>
+
+    <!-- How it Works -->
+    <section class="py-24 px-6 bg-bg-surface-alt/50 relative" id="how-it-works">
+        <div class="max-w-5xl mx-auto">
+            <div class="text-center mb-16">
+                <h2 class="font-display text-4xl md:text-5xl font-bold mb-4">
+                    Semplice da ospitare, facile da gestire
+                </h2>
+                <p class="text-text-muted text-lg max-w-2xl mx-auto">
+                    Tunecamp funziona con la struttura di file che hai già. Nessun
+                    database complesso richiesto per iniziare.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="text-center p-6 relative">
+                    <div
+                        class="text-6xl font-display font-black text-white/5 absolute top-0 left-1/2 -translate-x-1/2 z-0">
+                        01
+                    </div>
+                    <div
+                        class="w-16 h-16 bg-gradient-to-br from-primary to-purple-600 rounded-2xl flex items-center justify-center text-2xl text-white mx-auto mb-6 relative z-10 shadow-lg">
+                        <i class="fas fa-folder-open"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4 font-display relative z-10">
+                        Organizza
+                    </h3>
+                    <p class="text-text-muted relative z-10">
+                        Metti i tuoi file audio in cartelle ordinate per Artista e Album.
+                    </p>
+                </div>
+                <div class="text-center p-6 relative">
+                    <div
+                        class="text-6xl font-display font-black text-white/5 absolute top-0 left-1/2 -translate-x-1/2 z-0">
+                        02
+                    </div>
+                    <div
+                        class="w-16 h-16 bg-gradient-to-br from-primary to-purple-600 rounded-2xl flex items-center justify-center text-2xl text-white mx-auto mb-6 relative z-10 shadow-lg">
+                        <i class="fas fa-rocket"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4 font-display relative z-10">
+                        Avvia
+                    </h3>
+                    <p class="text-text-muted relative z-10">
+                        Avvia il server Tunecamp e puntalo alla tua cartella musicale.
+                    </p>
+                </div>
+                <div class="text-center p-6 relative">
+                    <div
+                        class="text-6xl font-display font-black text-white/5 absolute top-0 left-1/2 -translate-x-1/2 z-0">
+                        03
+                    </div>
+                    <div
+                        class="w-16 h-16 bg-gradient-to-br from-primary to-purple-600 rounded-2xl flex items-center justify-center text-2xl text-white mx-auto mb-6 relative z-10 shadow-lg">
+                        <i class="fas fa-earth-americas"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-4 font-display relative z-10">
+                        Condividi
+                    </h3>
+                    <p class="text-text-muted relative z-10">
+                        Il tuo sito è online con streaming, download e connettività
+                        verso il Fediverso.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Community -->
+    <section class="py-24 px-6">
+        <div
+            class="max-w-3xl mx-auto text-center bg-gradient-to-b from-primary/10 to-transparent p-12 rounded-3xl border border-primary/20">
+            <h2 class="font-display text-4xl font-bold mb-4">Unisciti alla community</h2>
+            <p class="text-text-muted text-lg mb-10">
+                Scopri altri artisti che usano Tunecamp e registra la tua istanza.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <a href="../player.html" class="btn-primary"><i class="fas fa-play-circle text-xl"></i> Player della
+                    community</a>
+                <a href="../index.html" class="btn-secondary"><i class="fas fa-globe text-xl"></i> Esplora la directory</a>
+                <a href="https://web.telegram.org/a/#-1004480953180" target="_blank" class="btn-secondary"><i
+                        class="fab fa-telegram text-xl text-[#24A1DE]"></i> Canale
+                    Telegram</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/10 py-12 px-6 bg-bg-surface-alt/30">
+        <div class="max-w-6xl mx-auto flex flex-col items-center">
+            <nav class="flex gap-8 mb-8">
+                <a href="https://scobru.github.io/tunecamp/it/" target="_blank"
+                    class="text-text-muted hover:text-white transition-colors"><i class="fas fa-book mr-2"></i>Documentazione</a>
+                <a href="https://github.com/scobru/tunecamp"
+                    class="text-text-muted hover:text-white transition-colors"><i
+                        class="fab fa-github mr-2"></i>GitHub</a>
+                <a href="https://web.telegram.org/a/#-1004480953180"
+                    class="text-text-muted hover:text-white transition-colors" target="_blank"><i
+                        class="fab fa-telegram mr-2"></i>Telegram</a>
+                <a href="https://buymeacoffee.com/scobru" class="text-text-muted hover:text-white transition-colors"><i
+                        class="fas fa-mug-hot mr-2"></i>Supporta</a>
+                <a href="legal.html" class="text-text-muted hover:text-white transition-colors"><i
+                        class="fas fa-scale-balanced mr-2"></i>Note legali</a>
+            </nav>
+            <p class="text-sm text-text-muted">
+                Tunecamp è rilasciato sotto licenza MIT. Fatto con ❤️ per la musica indipendente.
+            </p>
+        </div>
+    </footer>
+</body>
+
+</html>
